@@ -10,19 +10,20 @@
 
   {# «Añadir a pantalla de inicio»: se abre sin la barra de Safari. El icono de
      iOS lo pone `apple-touch-icon`, no el manifiesto. `status-bar-style` en
-     `default` deja la barra de estado como una franja aparte, que es lo que
-     espera la cabecera blanca de la app. #}
+     `black` deja la barra de estado como una franja negra aparte, del color
+     de la cabecera oscura. #}
   <link rel="manifest" href="{{ url_for('manifest') }}">
   <link rel="apple-touch-icon" href="{{ estatico('iconos/apple-touch-icon.png') }}">
-  <meta name="theme-color" content="#FFFFFF">
+  <meta name="theme-color" content="#0C0C0D">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Casambi">
 
   <link rel="stylesheet" href="{{ estatico('style.css') }}">
 </head>
 <body>
+  <a href="#contenido" class="saltar">Saltar al contenido</a>
   {# La barra lateral se pliega en pantallas estrechas. El interruptor es un
      checkbox y no JavaScript: al abrir una red la página se recarga entera, así
      que el menú se cierra solo sin tener que gestionarlo. #}
@@ -40,12 +41,12 @@
       <span class="nav-menu-texto">Redes</span>
       {% if networks %}<span class="badge">{{ networks|length }}</span>{% endif %}
     </label>
-    <a href="{{ url_for('index') }}" class="topbar-inicio" title="Resumen de redes"><img src="{{ url_for('logos', filename='impelsa_logo.png') }}" alt="Impelsa — inicio" class="topbar-logo"></a>
+    <a href="{{ url_for('index') }}" class="topbar-inicio" title="Resumen de redes"><img src="{{ url_for('logos', filename='casambi_logo.svg') }}" alt="Casambi — resumen de redes" class="topbar-logo" width="112" height="17"></a>
   </header>
 
   <aside class="sidebar">
     <div class="sidebar-brand">
-      <a href="{{ url_for('index') }}" title="Resumen de redes"><img src="{{ url_for('logos', filename='impelsa_logo.png') }}" alt="Impelsa — inicio" class="brand-logo"></a>
+      <a href="{{ url_for('index') }}" title="Resumen de redes"><img src="{{ url_for('logos', filename='casambi_logo.svg') }}" alt="Casambi — resumen de redes" class="brand-logo" width="132" height="20"></a>
     </div>
 
     <div class="sidebar-section">
@@ -54,21 +55,27 @@
          reautentica todas las cuentas. #}
       <form method="post" action="{{ url_for('networks_refresh') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="sidebar-refresh" title="Buscar redes nuevas">↻</button>
+        <button type="submit" class="sidebar-refresh" title="Vuelve a iniciar sesión en cada cuenta y pide a Casambi la lista de redes: sirve para que aparezca una red nueva">Releer lista</button>
       </form>
     </div>
+    {% if networks and networks|length > 8 %}
+    <div class="sidebar-filtro">
+      <input type="search" id="filtro-redes" placeholder="Filtrar redes…" aria-label="Filtrar las redes de la barra" autocomplete="off">
+    </div>
+    {% endif %}
     <nav class="sidebar-nav">
       {# El logo también lleva a la portada, pero eso no lo adivina nadie. #}
       <a href="{{ url_for('index') }}"
          class="net-link net-link-inicio {% if request.endpoint == 'index' %}active{% endif %}">
-        <span class="net-inicio-icono" aria-hidden="true">⌂</span>
+        <span class="net-inicio-icono" aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M0 2h10M0 5h10M0 8h6" stroke="currentColor" stroke-width="1.5"/></svg></span>
         <span class="net-name">Resumen de redes</span>
       </a>
       {% if networks %}
         {% for net in networks %}
           <a href="{{ url_for('network_view', network_id=net.id) }}"
              class="net-link {% if current_id == net.id|string %}active{% endif %}">
-            <span class="net-dot"></span>
+            {% set m = marcas_red.get(net.id|string) %}
+            <span class="net-dot">{% if m %}<span class="marca marca-{{ m }}" title="{{ {'actuar': 'Actuar', 'revisar': 'Revisar', 'bien': 'En línea', 'nada': 'Nada que vigilar desde la nube', 'error': 'No se pudo leer'}[m] }}"></span>{% endif %}</span>
             <span class="net-name">
               {{ net.name or 'Sin nombre' }}
               {% if net.site_name %}<small>{{ net.site_name }}</small>{% endif %}
@@ -80,6 +87,7 @@
             </span>
           </a>
         {% endfor %}
+        <p class="sidebar-empty" id="filtro-redes-vacio" hidden>Ninguna red coincide.</p>
       {% elif not error %}
         <p class="sidebar-empty">No hay redes disponibles.</p>
       {% endif %}
@@ -87,11 +95,11 @@
 
     <div class="sidebar-footer">
       <a href="{{ url_for('ajustes') }}" class="sidebar-settings">Cuentas y ajustes</a>
-      <img src="{{ url_for('logos', filename='casambi_logo.png') }}" alt="Casambi" class="brand-logo-sm">
+      <img src="{{ url_for('logos', filename='impelsa_blanco.png') }}" alt="Impelsa" class="brand-logo-sm" width="74" height="13">
     </div>
   </aside>
 
-  <main class="content">
+  <main class="content" id="contenido">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, msg in messages %}
         <div class="flash flash-{{ category }}">{{ msg }}</div>
@@ -105,6 +113,26 @@
     {% block content %}{% endblock %}
   </main>
 
+  <script nonce="{{ csp_nonce() }}">
+    // Filtro de la barra: nombre, sitio y cuenta. La portada no se toca nunca.
+    (function () {
+      const filtro = document.getElementById('filtro-redes');
+      if (!filtro) return;
+      const sinTildes = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const enlaces = [...document.querySelectorAll('.sidebar-nav .net-link:not(.net-link-inicio)')];
+      const vacio = document.getElementById('filtro-redes-vacio');
+      filtro.addEventListener('input', () => {
+        const q = sinTildes(filtro.value.trim());
+        let quedan = 0;
+        enlaces.forEach(a => {
+          const ve = !q || sinTildes(a.textContent).includes(q);
+          a.hidden = !ve;
+          if (ve) quedan++;
+        });
+        vacio.hidden = quedan > 0;
+      });
+    })();
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

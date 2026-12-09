@@ -170,10 +170,96 @@ def test_un_resumen_caducado_vuelve_a_la_pantalla_de_carga(app_cargada):
     assert "task=tarea-resumen" in html
 
 
-def test_actualizar_olvida_el_resumen(cliente):
+def test_actualizar_relee_sin_olvidar_el_resumen(cliente, monkeypatch):
+    """Borrarlo dejaba sin fila anterior a la red que respondiera 429 justo
+    entonces, y la portada salía en rojo: se relee con el viejo a la vista."""
+    lanzadas = []
+    monkeypatch.setattr(app_module, "_start_loading",
+                        lambda clave, work: lanzadas.append(clave) or "t")
+    app_module._state["resumen"]["momento"] -= app_module.ESPERA_ACTUALIZAR + 1
+    previo = app_module._state["resumen"]
     r = cliente.post("/resumen/refresh")
     assert r.status_code == 302
-    assert app_module._state["resumen"] is None
+    assert app_module._state["resumen"] is previo
+    assert lanzadas == ["resumen"]
+
+
+def test_actualizar_dos_veces_seguidas_no_relee(cliente, monkeypatch):
+    lanzadas = []
+    monkeypatch.setattr(app_module, "_start_loading",
+                        lambda clave, work: lanzadas.append(clave) or "t")
+    app_module._state["resumen"]["momento"] = app_module.time.monotonic()
+    cliente.post("/resumen/refresh")
+    assert lanzadas == []
+    html = cliente.get("/").get_data(as_text=True)
+    assert "menos de dos minutos" in html
+
+
+def test_mientras_relee_la_portada_lo_dice(cliente, monkeypatch):
+    monkeypatch.setattr(app_module, "_resumen_actualizandose", lambda: True)
+    html = cliente.get("/").get_data(as_text=True)
+    assert "Actualizando…" in html
+    assert 'data-actualizando="1"' in html
+
+
+# ── Marcas, cadena y redes plegadas ───────────────────────────────────────────
+
+def test_un_equipo_sin_senal_no_es_grave_aunque_pase_del_diez_por_ciento():
+    """En una red de ocho, uno es el 12 %: revisar, no actuar."""
+    aviso = report.avisos_portada([_fila(responden=7, no_responden=1)])[0]
+    assert not aviso["grave"]
+
+
+def test_un_gateway_fijo_caido_es_de_actuar():
+    cgw = _fila(nivel="gateway-offline", gateway="CGW-1", gateway_fijo=True)
+    assert report.avisos_portada([cgw])[0]["grave"]
+
+
+def test_el_aviso_de_estado_va_al_final():
+    aviso = report.avisos_portada([_fila(con_aviso=3, cortes_red=53,
+                                         red_caida="21 min", historial="ok")])[0]
+    assert aviso["texto"].startswith("53 cortes")
+    assert aviso["texto"].endswith("3 con aviso de estado")
+
+
+def test_las_marcas_salen_de_los_avisos():
+    filas = [_fila(id="a", responden=36, no_responden=15),
+             _fila(id="b", responden=75, no_responden=4),
+             _fila(id="c"),
+             _fila(id="d", nivel="gateway-offline", gateway="iPhone", gateway_fijo=False),
+             _fila(id="e", nivel="sin-gateway"),
+             _fila(id="f", nivel="error")]
+    assert app_module._marcas_red(filas) == {
+        "a": "actuar", "b": "revisar", "c": "bien", "d": "nada", "e": "nada",
+        "f": "error"}
+
+
+def test_la_cadena_dice_donde_se_corta():
+    fijo = app_module.cadena(_fila(nivel="gateway-offline", gateway="CGW-1",
+                                   gateway_fijo=True))
+    assert "el gateway CGW-1 no responde" in fijo
+    assert 'class="corte"' in fijo
+    movil = app_module.cadena(_fila(nivel="gateway-offline", gateway="iPad",
+                                    gateway_fijo=False))
+    assert "pasarela móvil apagada" in movil
+    assert "corte" not in movil and "nodo-mal" not in movil
+    sana = app_module.cadena(_fila())
+    assert "3 de 3 equipos con señal" in sana
+
+
+def test_la_portada_pliega_lo_que_no_hay_que_vigilar(cliente):
+    app_module._state["resumen"]["redes"].append(
+        {**_fila(id="quieta", nombre="Red sin gateway", nivel="sin-gateway"),
+         "leida": AHORA})
+    html = cliente.get("/").get_data(as_text=True)
+    assert 'id="redes-quietas" hidden' in html
+    assert "1 red sin nada que vigilar" in html
+    assert html.index('id="redes-quietas"') < html.index("Red sin gateway")
+
+
+def test_la_barra_lateral_pinta_el_estado_de_cada_red(cliente):
+    html = cliente.get(f"/network/{RED_ID}").get_data(as_text=True)
+    assert 'class="marca marca-' in html
 
 
 def test_abrir_una_red_pone_al_dia_su_fila(app_cargada):
@@ -260,3 +346,34 @@ def test_un_429_se_reintenta(monkeypatch):
     respuestas = [Resp(429), Resp(429), Resp(200)]
     monkeypatch.setattr(casambi_api.time, "sleep", lambda s: None)
     assert casambi_api._con_reintentos(lambda: respuestas.pop(0)).status_code == 200
+
+
+def test_releer_la_lista_no_tira_el_resumen(cliente):
+    """«Releer lista» tiraba el resumen, y con un 429 la portada salía entera
+    en «No se pudo leer». Ahora solo lo da por caducado: index() lo relee con
+    la lectura anterior a la que agarrarse."""
+    previo = app_module._state["resumen"]
+    cliente.post("/redes/refresh")
+    resumen = app_module._state["resumen"]
+    assert resumen is not None
+    assert resumen["redes"] is previo["redes"]
+    assert app_module._resumen_vigente() is None
+
+
+def test_la_frase_separa_actuar_de_revisar(cliente, monkeypatch):
+    """Pintar de rojo las redes que solo hay que revisar gastaba el rojo."""
+    monkeypatch.setattr(app_module, "avisos_portada", lambda redes: [
+        {"id": "a", "nombre": "A", "texto": "x", "detalle": "", "grave": True},
+        {"id": "b", "nombre": "B", "texto": "y", "detalle": "", "grave": False},
+        {"id": "c", "nombre": "C", "texto": "z", "detalle": "", "grave": False}])
+    html = cliente.get("/").get_data(as_text=True)
+    assert '<span class="actuar">1 red para actuar</span>' in html
+    assert '<span class="revisar">2 para revisar</span>' in html
+
+
+def test_una_red_sin_leer_no_es_roja():
+    """Un 429 es no saber, no algo que atender: gris discontinuo."""
+    import pathlib
+    css = (pathlib.Path(__file__).parent.parent / "static" / "style.css").read_text()
+    regla = next(l for l in css.splitlines() if l.startswith(".marca-error"))
+    assert "--actuar" not in regla

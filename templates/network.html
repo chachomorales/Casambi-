@@ -1615,8 +1615,10 @@
     const cuerpo = panel.querySelector('.serie-tabla tbody');
     const unidad = panel.dataset.unidad;
     const NS = 'http://www.w3.org/2000/svg';
-    const COLORES = ['#C00000', '#ED7D31', '#2E75B6', '#70AD47', '#7030A0',
-                     '#00B0F0', '#1F3864', '#BF8F00', '#C55A9B', '#4D7F6B'];
+    // Tonos que se leen sobre el fondo oscuro: el azul marino de antes
+    // desaparecía en él.
+    const COLORES = ['#FF6262', '#F2B33D', '#5B9BE0', '#6BBF7A', '#A47BD6',
+                     '#4FB8C9', '#E8E8E4', '#D9915A', '#E07FB5', '#8FBF9F'];
     const M = {iz: 44, de: 12, ar: 12, ab: 28};
     let AN = 800, AL = 300;
     let datos = null, rango = '7d', cargado = false;
@@ -1849,9 +1851,9 @@
     const dos = n => String(n).padStart(2, '0');
     let dias = 30, cargado = false;
 
-    // De casi blanco a rojo (#C00000, el rojo de la paleta): en un mapa de
-    // calor se lee de inmediato como «más ocupado».
-    const DESDE = [252, 243, 243], HASTA = [192, 0, 0];
+    // Del gris de la superficie al rojo: sobre fondo oscuro, más encendido
+    // se lee de inmediato como «más ocupado».
+    const DESDE = [38, 38, 43], HASTA = [255, 98, 98];
     const tono = p => 'rgb(' + DESDE.map((c, i) => Math.round(c + (HASTA[i] - c) * p / 100)).join(',') + ')';
 
     function div(clase, texto) {

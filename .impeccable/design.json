@@ -1,0 +1,702 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T05:32:43+00:00",
+  "title": "Design System: CASAMBI — Informes de redes",
+  "extensions": {
+    "colorMeta": {
+      "fondo": {
+        "role": "neutral",
+        "displayName": "Lienzo",
+        "canonical": "#0C0C0D",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252525",
+          "#424243",
+          "#616162",
+          "#828283",
+          "#A5A5A6",
+          "#C9C9CA",
+          "#EEEEEF"
+        ]
+      },
+      "riel": {
+        "role": "neutral",
+        "displayName": "Riel",
+        "canonical": "#131315",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252526",
+          "#424243",
+          "#616163",
+          "#828285",
+          "#A5A5A7",
+          "#C9C9CB",
+          "#EEEEEF"
+        ]
+      },
+      "superficie": {
+        "role": "neutral",
+        "displayName": "Superficie",
+        "canonical": "#18181B",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252526",
+          "#424244",
+          "#616164",
+          "#828286",
+          "#A5A5A8",
+          "#C9C9CB",
+          "#EEEEF0"
+        ]
+      },
+      "elevada": {
+        "role": "neutral",
+        "displayName": "Elevada",
+        "canonical": "#1F1F23",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252527",
+          "#424244",
+          "#616165",
+          "#828287",
+          "#A4A4A9",
+          "#C9C9CC",
+          "#EEEEF0"
+        ]
+      },
+      "linea": {
+        "role": "neutral",
+        "displayName": "Filete",
+        "canonical": "#2A2A2F",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252527",
+          "#424245",
+          "#616165",
+          "#828288",
+          "#A4A4A9",
+          "#C9C9CD",
+          "#EEEEF1"
+        ]
+      },
+      "linea-viva": {
+        "role": "neutral",
+        "displayName": "Filete vivo",
+        "canonical": "#3D3D44",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#252528",
+          "#414146",
+          "#606067",
+          "#818189",
+          "#A4A4AB",
+          "#C8C8CE",
+          "#EEEEF2"
+        ]
+      },
+      "texto": {
+        "role": "neutral",
+        "displayName": "Blanco cálido",
+        "canonical": "#F2F2F0",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#252524",
+          "#424241",
+          "#616160",
+          "#828281",
+          "#A5A5A3",
+          "#C9C9C8",
+          "#EEEEEE"
+        ]
+      },
+      "texto-2": {
+        "role": "neutral",
+        "displayName": "Gris secundario",
+        "canonical": "#A9ACB3",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#242527",
+          "#404246",
+          "#5F6166",
+          "#7F8289",
+          "#A3A5AA",
+          "#C7C9CD",
+          "#EDEEF1"
+        ]
+      },
+      "texto-3": {
+        "role": "neutral",
+        "displayName": "Gris terciario",
+        "canonical": "#8A8E96",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#242528",
+          "#404246",
+          "#5E6167",
+          "#7E828A",
+          "#A2A5AC",
+          "#C7C9CE",
+          "#EDEEF2"
+        ]
+      },
+      "marca-amarillo": {
+        "role": "primary",
+        "displayName": "Amarillo Casambi",
+        "canonical": "#D6DE23",
+        "tonalRamp": [
+          "#0C0D00",
+          "#262800",
+          "#444700",
+          "#646800",
+          "#868B00",
+          "#A7AE28",
+          "#CAD178",
+          "#EFF5B9"
+        ],
+        "note": "Parada 0 % del degradado --marca (90°, 0 % · 55 % · 100 %); solo identidad."
+      },
+      "marca-naranja": {
+        "role": "primary",
+        "displayName": "Naranja Casambi (foco)",
+        "canonical": "#E58225",
+        "tonalRamp": [
+          "#170600",
+          "#3D1A00",
+          "#673100",
+          "#954A00",
+          "#C46500",
+          "#DF9051",
+          "#F9BA8C",
+          "#FFE5C4"
+        ]
+      },
+      "marca-rojo": {
+        "role": "primary",
+        "displayName": "Rojo Casambi",
+        "canonical": "#EE3D23",
+        "tonalRamp": [
+          "#1D0200",
+          "#490903",
+          "#7A1607",
+          "#B0240F",
+          "#E6371E",
+          "#FE755D",
+          "#FFA893",
+          "#FFD9C9"
+        ]
+      },
+      "actuar": {
+        "role": "secondary",
+        "displayName": "Rojo Actuar",
+        "canonical": "#FF6262",
+        "tonalRamp": [
+          "#1B0303",
+          "#460E10",
+          "#751E21",
+          "#A82F33",
+          "#DD4448",
+          "#F67A76",
+          "#FFABA5",
+          "#FFDAD5"
+        ]
+      },
+      "actuar-tinta": {
+        "role": "secondary",
+        "displayName": "Tinta de fallo",
+        "canonical": "#FFB3B3",
+        "tonalRamp": [
+          "#130708",
+          "#361D1D",
+          "#5C3536",
+          "#865051",
+          "#B16C6D",
+          "#CE9393",
+          "#EBBCBB",
+          "#FFE5E5"
+        ]
+      },
+      "revisar": {
+        "role": "secondary",
+        "displayName": "Ámbar Revisar",
+        "canonical": "#F2B33D",
+        "tonalRamp": [
+          "#130900",
+          "#362000",
+          "#5C3A00",
+          "#855700",
+          "#B07500",
+          "#CC9C46",
+          "#E9C386",
+          "#FFEBC1"
+        ]
+      },
+      "revisar-tinta": {
+        "role": "secondary",
+        "displayName": "Tinta de aviso",
+        "canonical": "#F8D58C",
+        "tonalRamp": [
+          "#100A02",
+          "#2F2309",
+          "#513F16",
+          "#775D24",
+          "#9D7D35",
+          "#BCA26A",
+          "#DBC79D",
+          "#FBEDD0"
+        ]
+      },
+      "sin-lectura": {
+        "role": "neutral",
+        "displayName": "Gris sin lectura",
+        "canonical": "#8A8E96",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#242528",
+          "#404246",
+          "#5E6167",
+          "#7E828A",
+          "#A2A5AC",
+          "#C7C9CE",
+          "#EDEEF2"
+        ]
+      },
+      "cambio": {
+        "role": "tertiary",
+        "displayName": "Cian Cambio",
+        "canonical": "#6CC4F0",
+        "tonalRamp": [
+          "#010D14",
+          "#082938",
+          "#14485F",
+          "#21698A",
+          "#328DB6",
+          "#6CAFD1",
+          "#9FD1EC",
+          "#D2F5FF"
+        ]
+      },
+      "flota-movil": {
+        "role": "neutral",
+        "displayName": "Gris pasarela móvil",
+        "canonical": "#7A7E86",
+        "tonalRamp": [
+          "#0A0B0D",
+          "#242528",
+          "#404247",
+          "#5E6168",
+          "#7E828A",
+          "#A2A5AC",
+          "#C6C9CE",
+          "#EDEEF2"
+        ]
+      },
+      "flota-sin": {
+        "role": "neutral",
+        "displayName": "Gris sin gateway",
+        "canonical": "#4A4D54",
+        "tonalRamp": [
+          "#0B0B0C",
+          "#242528",
+          "#404246",
+          "#5F6167",
+          "#7F828A",
+          "#A2A5AB",
+          "#C7C9CE",
+          "#EDEEF2"
+        ]
+      },
+      "cat-luminaria": {
+        "role": "tertiary",
+        "displayName": "Azul luminaria",
+        "canonical": "#5B9BE0",
+        "tonalRamp": [
+          "#030C18",
+          "#0F263E",
+          "#20446A",
+          "#326498",
+          "#4786C8",
+          "#77A9E1",
+          "#A6CDF9",
+          "#D6F2FF"
+        ]
+      },
+      "cat-sensor": {
+        "role": "tertiary",
+        "displayName": "Verde sensor",
+        "canonical": "#6BBF7A",
+        "tonalRamp": [
+          "#030F04",
+          "#0E2C15",
+          "#1E4E28",
+          "#2F713D",
+          "#449755",
+          "#77B781",
+          "#A7D8AD",
+          "#D7F9DB"
+        ]
+      },
+      "cat-pulsador": {
+        "role": "tertiary",
+        "displayName": "Cobre pulsador",
+        "canonical": "#D9915A",
+        "tonalRamp": [
+          "#140802",
+          "#371E0A",
+          "#5E3718",
+          "#885227",
+          "#B47039",
+          "#D0976C",
+          "#ECBF9E",
+          "#FFE7D1"
+        ]
+      },
+      "cat-gateway": {
+        "role": "tertiary",
+        "displayName": "Violeta gateway",
+        "canonical": "#A47BD6",
+        "tonalRamp": [
+          "#0E0717",
+          "#2B1D3D",
+          "#4C3567",
+          "#6F4F95",
+          "#946CC4",
+          "#B394DD",
+          "#D4BCF6",
+          "#F6E6FF"
+        ]
+      },
+      "cat-grupo": {
+        "role": "tertiary",
+        "displayName": "Añil grupo",
+        "canonical": "#7F8FD6",
+        "tonalRamp": [
+          "#080A16",
+          "#1E233C",
+          "#363F66",
+          "#515D93",
+          "#6E7DC2",
+          "#94A2DB",
+          "#BBC7F4",
+          "#E4EDFF"
+        ]
+      },
+      "cat-escena": {
+        "role": "tertiary",
+        "displayName": "Turquesa escena",
+        "canonical": "#4FB8C9",
+        "tonalRamp": [
+          "#000E11",
+          "#032B31",
+          "#084B54",
+          "#106D7A",
+          "#2092A2",
+          "#66B3C0",
+          "#9CD4DF",
+          "#D0F7FE"
+        ]
+      },
+      "cob-pared": {
+        "role": "tertiary",
+        "displayName": "Pared de cobertura",
+        "canonical": "#C00000",
+        "tonalRamp": [
+          "#1C0201",
+          "#480B07",
+          "#791912",
+          "#AD281E",
+          "#E33C2E",
+          "#FC7765",
+          "#FFA999",
+          "#FFD9CD"
+        ]
+      },
+      "cob-nodo": {
+        "role": "tertiary",
+        "displayName": "Nodo de cobertura",
+        "canonical": "#00B0F0",
+        "tonalRamp": [
+          "#000D18",
+          "#002940",
+          "#00496B",
+          "#006A9B",
+          "#008ECC",
+          "#4CB1E3",
+          "#8CD4FB",
+          "#C6F6FF"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "La frase de la portada; lo único a tamaño de titular, en Lexend Exa. 22 px; 20 bajo 900, 19 bajo 600."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "h1 de cada página; 22 px en teléfono."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Cifra de las celdas KPI; tabular; 24 px en teléfono."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nombre de red en «Necesita atención»."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto corrido, bandas, veredictos."
+      },
+      "table": {
+        "displayName": "Table",
+        "purpose": "Celdas, riel, botones y pestañas (600 en los dos últimos)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Cabeceras de columna y rótulos; sin mayúsculas forzadas."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Solo celdas de identificadores."
+      }
+    },
+    "gradients": [
+      {
+        "name": "marca",
+        "value": "linear-gradient(90deg, #D6DE23 0%, #E58225 55%, #EE3D23 100%)",
+        "purpose": "Solo identidad: trazo bajo la red activa del riel y barra de carga. Nunca en estados, cifras o series."
+      }
+    ],
+    "focus": {
+      "value": "2px solid #E58225",
+      "offset": "2px (0 en campos)",
+      "purpose": "El naranja central de la marca; un contorno no admite degradado."
+    },
+    "statusFills": {
+      "actuar-fondo": "rgba(255, 98, 98, .13)",
+      "revisar-fondo": "rgba(242, 179, 61, .13)",
+      "neutro-fondo": "rgba(255, 255, 255, .06)",
+      "cambio-fila": "rgba(108, 196, 240, .07)"
+    },
+    "shadows": [
+      {
+        "name": "hoja",
+        "value": "0 8px 28px rgba(0, 0, 0, .45)",
+        "purpose": "La hoja blanca del plano sobre la mesa oscura."
+      },
+      {
+        "name": "globo",
+        "value": "0 8px 24px rgba(0, 0, 0, .5)",
+        "purpose": "Globo de lectura de las gráficas."
+      },
+      {
+        "name": "marcador",
+        "value": "0 1px 5px rgba(0, 0, 0, .45)",
+        "purpose": "Marcadores y nodos sobre el plano."
+      },
+      {
+        "name": "aro-guardado",
+        "value": "0 0 0 2px rgba(242, 242, 240, .18)",
+        "purpose": "Anillo breve al guardar una anotación (rojo al 22 % si falla)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "estado",
+        "value": ".15s",
+        "purpose": "Fondo, borde y color de botones, enlaces y filas."
+      },
+      {
+        "name": "campo",
+        "value": ".2s",
+        "purpose": "Borde y aro de campos editables."
+      },
+      {
+        "name": "progreso",
+        "value": "width .25s cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Relleno de la barra de carga."
+      },
+      {
+        "name": "recorrido",
+        "value": "1.4s cubic-bezier(.65, 0, .35, 1) infinite",
+        "purpose": "Barra de carga sin total conocido."
+      },
+      {
+        "name": "latido",
+        "value": "2.4s ease-in-out infinite",
+        "purpose": "Luz de red en línea en su cabecera."
+      },
+      {
+        "name": "aspa",
+        "value": "transform .18s, opacity .18s",
+        "purpose": "Hamburguesa que se cruza en aspa."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Apaga latido, aspa y recorrido (la barra queda llena al 50 % de opacidad)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tableta",
+        "value": "900px",
+        "purpose": "max-width, incluido: el riel se pliega tras «Redes»; también en el .app a su anchura mínima."
+      },
+      {
+        "name": "telefono",
+        "value": "600px",
+        "purpose": "Tablas en fichas apiladas, filtros ocultos, campos a 16 px, objetivos de 44 px."
+      }
+    ],
+    "layout": {
+      "sidebarWidth": "248px",
+      "contentPadding": "30px 40px 48px",
+      "readingMaxWidth": "1100px",
+      "fleetBarMaxWidth": "900px"
+    },
+    "pending": [
+      "Modo pared (?pantalla=1) y compactación de la portada en teléfono: paso de adaptación posterior."
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal de una página (Descargar Excel, Guardar). Blanco sobre negro, sin color de marca.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Descargar Excel</button>",
+      "css": ".ds-btn{font:600 13.5px/1.45 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;padding:8px 15px;border-radius:var(--radio,6px);border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s,color .15s}.ds-btn-primary{background:var(--texto,#F2F2F0);color:var(--fondo,#0C0C0D)}.ds-btn-primary:hover{background:#fff}.ds-btn:focus-visible{outline:2px solid var(--marca-foco,#E58225);outline-offset:2px}"
+    },
+    {
+      "name": "Botón de contorno",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Acción secundaria y discreta (Actualizar en la portada).",
+      "html": "<button class=\"ds-btn-outline\">Actualizar</button>",
+      "css": ".ds-btn-outline{font:600 13.5px/1.45 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;padding:8px 15px;border-radius:6px;background:transparent;color:var(--texto,#F2F2F0);border:1px solid var(--linea-viva,#3D3D44);cursor:pointer;transition:background .15s,border-color .15s}.ds-btn-outline:hover{background:var(--elevada,#1F1F23);border-color:var(--texto-3,#8A8E96)}.ds-btn-outline:focus-visible{outline:2px solid var(--marca-foco,#E58225);outline-offset:2px}"
+    },
+    {
+      "name": "Botón de borrar",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Acción destructiva: texto rojo, sin relleno hasta pasar el puntero.",
+      "html": "<button class=\"ds-btn-danger\">Borrar plano</button>",
+      "css": ".ds-btn-danger{font:600 13.5px/1.45 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;padding:8px 15px;border-radius:6px;background:transparent;color:var(--actuar,#FF6262);border:1px solid rgba(255,98,98,.4);cursor:pointer;transition:background .15s}.ds-btn-danger:hover{background:rgba(255,98,98,.13)}.ds-btn-danger:focus-visible{outline:2px solid var(--marca-foco,#E58225);outline-offset:2px}"
+    },
+    {
+      "name": "Búsqueda de tabla",
+      "kind": "input",
+      "refersTo": "table-search",
+      "description": "Campo de búsqueda sobre superficie con filete vivo; foco en naranja de marca.",
+      "html": "<input class=\"ds-search\" type=\"search\" placeholder=\"Buscar red, sitio o gateway…\" aria-label=\"Buscar\">",
+      "css": ".ds-search{width:320px;padding:8px 12px;border:1px solid var(--linea-viva,#3D3D44);border-radius:6px;background:var(--superficie,#18181B);color:var(--texto,#F2F2F0);font:14px/1.45 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif}.ds-search::placeholder{color:var(--texto-3,#8A8E96)}.ds-search:focus{border-color:var(--texto-3,#8A8E96)}.ds-search:focus-visible{outline:2px solid var(--marca-foco,#E58225);outline-offset:0}"
+    },
+    {
+      "name": "Riel de redes",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Barra lateral: cada red con su marca de estado; la activa con el trazo del degradado bajo el nombre.",
+      "html": "<nav class=\"ds-riel\"><a class=\"ds-net\" href=\"#\"><span class=\"ds-marca ds-marca-actuar\"></span><span>Red con fallo</span></a><a class=\"ds-net ds-activa\" href=\"#\"><span class=\"ds-marca ds-marca-bien\"></span><span class=\"ds-nombre\">Red elegida</span></a><a class=\"ds-net\" href=\"#\"><span class=\"ds-marca ds-marca-nada\"></span><span>Red sin gateway</span></a></nav>",
+      "css": ".ds-riel{width:248px;background:var(--riel,#131315);border-right:1px solid var(--linea,#2A2A2F);padding:8px 0;font:13.5px/1.45 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif}.ds-net{display:flex;align-items:center;gap:11px;padding:7px 18px;color:var(--texto-2,#A9ACB3);text-decoration:none;transition:background .15s,color .15s}.ds-net:hover{background:var(--elevada,#1F1F23);color:var(--texto,#F2F2F0)}.ds-net:focus-visible{outline:2px solid var(--marca-foco,#E58225);outline-offset:-2px}.ds-activa{background:var(--elevada,#1F1F23);color:var(--texto,#F2F2F0);font-weight:600}.ds-activa .ds-nombre{background-image:linear-gradient(90deg,#D6DE23 0%,#E58225 55%,#EE3D23 100%);background-repeat:no-repeat;background-size:100% 2px;background-position:0 100%;padding-bottom:3px}.ds-marca{display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor}.ds-marca-actuar{color:#FF6262;background:currentColor}.ds-marca-bien{color:#F2F2F0}.ds-marca-nada{color:#8A8E96;height:0;border-width:1.5px 0 0;border-radius:0}"
+    },
+    {
+      "name": "Chips de estado",
+      "kind": "chip",
+      "refersTo": "chip-estado",
+      "description": "Marca dibujada + palabra; color solo como tercer canal. Sin lectura va transparente y en gris.",
+      "html": "<span class=\"ds-estado\">Responde</span> <span class=\"ds-estado ds-actuar\">No responde</span> <span class=\"ds-estado ds-revisar\">Aviso</span> <span class=\"ds-estado ds-sin\">Sin lectura</span>",
+      "css": ".ds-estado{display:inline-flex;align-items:center;gap:6px;padding:1px 9px 1px 7px;border-radius:12px;font:600 12px/1.45 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;background:rgba(255,255,255,.06);color:var(--texto,#F2F2F0);white-space:nowrap}.ds-estado::before{content:'';width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor}.ds-actuar{background:rgba(255,98,98,.13);color:var(--actuar,#FF6262)}.ds-actuar::before{background:currentColor}.ds-revisar{background:rgba(242,179,61,.13);color:var(--revisar,#F2B33D)}.ds-revisar::before{background:linear-gradient(90deg,currentColor 50%,transparent 50%)}.ds-sin{background:transparent;color:var(--texto-2,#A9ACB3)}.ds-sin::before{height:0;border-radius:0;border-width:1.5px 0 0}"
+    },
+    {
+      "name": "Celdas KPI",
+      "kind": "card",
+      "refersTo": "kpi-cell",
+      "description": "Cifra tabular grande, rótulo gris y muestra de categoría; sin rellenos de color.",
+      "html": "<div class=\"ds-cards\"><div class=\"ds-card\"><div class=\"ds-num\">74</div><div class=\"ds-label ds-lumi\">Luminarias</div></div><div class=\"ds-card\"><div class=\"ds-num\">12</div><div class=\"ds-label ds-sensor\">Sensores</div></div><div class=\"ds-card\"><div class=\"ds-num ds-fallo\">3</div><div class=\"ds-label\">Sin señal</div></div></div>",
+      "css": ".ds-cards{display:grid;grid-template-columns:repeat(3,120px);gap:1px;background:var(--linea,#2A2A2F);border:1px solid var(--linea,#2A2A2F);border-radius:6px;overflow:hidden;font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif}.ds-card{padding:14px 16px;background:var(--fondo,#0C0C0D);color:var(--texto,#F2F2F0)}.ds-num{font-size:28px;font-weight:650;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.ds-fallo{color:var(--actuar,#FF6262)}.ds-label{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--texto-2,#A9ACB3);margin-top:4px}.ds-label::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--texto-3,#8A8E96)}.ds-lumi::before{background:var(--cat-luminaria,#5B9BE0)}.ds-sensor::before{background:var(--cat-sensor,#6BBF7A)}"
+    },
+    {
+      "name": "Cadena Nube · Gateway · Malla",
+      "kind": "custom",
+      "refersTo": "cadena",
+      "description": "Firma del mundo: diagrama unifilar por red. Arriba, enlace bien con la malla casi llena; abajo, gateway fijo caído.",
+      "html": "<div class=\"ds-cadenas\"><svg class=\"ds-cadena\" viewBox=\"0 0 138 18\"><line class=\"t\" x1=\"13\" y1=\"9\" x2=\"59\" y2=\"9\"/><line class=\"t\" x1=\"79\" y1=\"9\" x2=\"125\" y2=\"9\"/><circle class=\"n\" cx=\"7\" cy=\"9\" r=\"6\"/><circle class=\"n\" cx=\"69\" cy=\"9\" r=\"6\"/><circle class=\"n\" cx=\"131\" cy=\"9\" r=\"6\"/><circle class=\"r\" cx=\"131\" cy=\"9\" r=\"3.5\"/></svg><svg class=\"ds-cadena\" viewBox=\"0 0 138 18\"><line class=\"t mal\" x1=\"13\" y1=\"9\" x2=\"34\" y2=\"9\"/><line class=\"t mal\" x1=\"42\" y1=\"9\" x2=\"63\" y2=\"9\"/><line class=\"c\" x1=\"35\" y1=\"14\" x2=\"37\" y2=\"4\"/><line class=\"c\" x1=\"39\" y1=\"14\" x2=\"41\" y2=\"4\"/><line class=\"t gris\" x1=\"75\" y1=\"9\" x2=\"125\" y2=\"9\"/><circle class=\"n\" cx=\"7\" cy=\"9\" r=\"6\"/><circle class=\"n mal\" cx=\"69\" cy=\"9\" r=\"6\"/><circle class=\"n gris\" cx=\"131\" cy=\"9\" r=\"6\"/></svg></div>",
+      "css": ".ds-cadenas{display:flex;flex-direction:column;gap:14px;padding:12px;background:var(--fondo,#0C0C0D)}.ds-cadena{display:block;width:138px;height:18px;overflow:visible}.ds-cadena .n{fill:var(--fondo,#0C0C0D);stroke:var(--texto,#F2F2F0);stroke-width:1.4}.ds-cadena .r{fill:var(--texto,#F2F2F0)}.ds-cadena .t{stroke:var(--texto,#F2F2F0);stroke-width:1.4;fill:none}.ds-cadena .mal{stroke:var(--actuar,#FF6262)}.ds-cadena .gris{stroke:var(--sin-lectura,#8A8E96)}.ds-cadena .t.gris{stroke-dasharray:3 3}.ds-cadena .c{stroke:var(--actuar,#FF6262);stroke-width:1.6}"
+    },
+    {
+      "name": "Pestañas de red",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Pestañas en gris; la activa en blanco con subrayado blanco, nunca de marca.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab ds-on\">Luminarias <span class=\"ds-badge\">74</span></button><button class=\"ds-tab\">Sensores <span class=\"ds-badge\">12</span></button><button class=\"ds-tab\">Conectividad <span class=\"ds-badge ds-alerta\">3</span></button></div>",
+      "css": ".ds-tabs{display:flex;gap:2px;border-bottom:1px solid var(--linea,#2A2A2F);font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif}.ds-tab{background:transparent;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 14px 11px;font-family:inherit;font-size:13.5px;font-weight:600;line-height:1.45;color:var(--texto-2,#A9ACB3);cursor:pointer}.ds-tab:hover{color:var(--texto,#F2F2F0)}.ds-tab:focus-visible{outline:2px solid var(--marca-foco,#E58225);outline-offset:2px}.ds-on{color:var(--texto,#F2F2F0);border-bottom-color:var(--texto,#F2F2F0)}.ds-badge{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:10px;background:var(--elevada,#1F1F23);color:var(--texto-2,#A9ACB3);font-size:11px;font-weight:700;font-variant-numeric:tabular-nums}.ds-on .ds-badge{background:var(--linea-viva,#3D3D44);color:var(--texto,#F2F2F0)}.ds-alerta{background:rgba(255,98,98,.13);color:var(--actuar,#FF6262)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La cadena, no el semáforo",
+    "overview": "**Creative North Star: \"La cadena, no el semáforo\"**\n\nCada red es su cadena, Nube → Gateway → Malla, y la interfaz enseña dónde se rompe. El mundo es el de Casambi: lienzo casi negro, un riel lateral apenas más claro, letra blanca, grises para lo secundario y filetes de 1 px. El degradado amarillo → naranja → rojo de la marca existe, pero solo en lo que es identidad. El estado de los equipos tiene su propia paleta, aparte, y en ella el color es lo último que se lee: cada estado lleva una marca dibujada y una palabra.\n\nEs una herramienta de técnicos, densa y escaneable en portátil, iPad, teléfono y pantalla de pared. Las cifras van grandes y tabulares sobre rótulos pequeños; la jerarquía sale del tamaño, el peso y el gris, no de cajas de colores. La página rechaza el tablero de tarjetas KPI rellenas cuyo rojo y naranja acusan todos los días a equipos que apagarse es lo suyo. Una pasarela móvil apagada o una red sin gateway se leen en gris, en silencio; el rojo queda para lo que obliga a moverse.\n\nEl plano de una instalación es lo único claro del mundo: una hoja blanca sobre la mesa oscura, con sus marcadores de borde blanco y la paleta saturada del Excel.",
+    "keyCharacteristics": [
+      "Lienzo casi negro con capas tonales (fondo, riel, superficie, elevada) y filetes de 1 px en lugar de sombras.",
+      "Degradado de Casambi solo en logotipo, red activa del riel, barra de carga y, en naranja liso, el foco.",
+      "Estados con marca dibujada + palabra: lleno = actuar, medio = revisar, aro = en línea, raya = nada que vigilar, aro discontinuo = no se pudo leer.",
+      "«Bien» no lleva color: blanco y callado.",
+      "Cifras tabulares grandes sobre rótulos pequeños y grises; sin rellenos de color.",
+      "La cadena Nube · Gateway · Malla como firma propia, dibujada en SVG por fila."
+    ],
+    "rules": [
+      {
+        "name": "La regla del degradado que no juzga",
+        "body": "El degradado de Casambi solo va en identidad: logotipo, red activa, barra de carga y foco (en naranja liso). Nunca en un estado, una cifra o una gráfica: compartiría tonos con el ámbar y el rojo y acabaría acusando a equipos sanos.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla del rojo que obliga",
+        "body": "El rojo de estado significa «actuar ahora» (o borrar, o un guardado que falló). Una lectura que no se pudo hacer (un 429) es gris discontinuo, nunca rojo.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla del gris que tranquiliza",
+        "body": "Gris es «nada que vigilar» o «no sabemos». Pasarela móvil apagada, red sin gateway y red vacía son grises; solo un gateway fijo caído es rojo.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla de «bien» en blanco",
+        "body": "Lo sano no lleva color: se lee en blanco y en silencio. El verde no es un estado en este mundo.",
+        "section": "colors"
+      },
+      {
+        "name": "La regla de la cifra en columna",
+        "body": "Todo número que se compara lleva cifras tabulares (`font-variant-numeric: tabular-nums`): celdas KPI, columnas numéricas, ejes, conteos, horas.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla de una sola frase grande",
+        "body": "En la portada solo la frase de resumen va a tamaño de titular; nada compite con ella.",
+        "section": "typography"
+      },
+      {
+        "name": "La regla del filete antes que la sombra",
+        "body": "La profundidad la dan el tono y el filete de 1 px; una sombra solo si el elemento flota de verdad sobre otro (plano, globo, marcador).",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** dibujar cada estado con su marca y su palabra; el color es el tercer canal, no el único.",
+      "**Do** dejar en gris las pasarelas móviles apagadas, las redes sin gateway y las vacías; el rojo solo para un gateway fijo caído, equipos sin señal en redes que responden o cortes sobre umbral.",
+      "**Do** pintar una lectura fallida (429) en gris discontinuo y conservar la anterior con su hora.",
+      "**Do** usar cifras tabulares grandes sobre rótulos de 12–12,5 px en gris.",
+      "**Do** separar con filetes de 1 px y capas tonales; sombra solo para lo que flota.",
+      "**Do** dibujar la geometría en atributos SVG y aplicar posiciones o colores por `data-*` y JS: la CSP no admite `style` ni scripts en línea.",
+      "**Do** comprobar los dos cortes (900 px, que también alcanza al `.app`, y 600 px, donde las tablas son fichas)."
+    ],
+    "donts": [
+      "**Don't** poner el degradado de Casambi en un estado, una cifra o una serie.",
+      "**Don't** volver a las tarjetas KPI rellenas de color: sus tonos acusaban a equipos sanos todos los días.",
+      "**Don't** usar el rojo de actuar para un error de lectura, una categoría o una serie de datos.",
+      "**Don't** usar verde para «bien»: lo sano va en blanco.",
+      "**Don't** marcar un estado solo con color, ni un punto igual en todas las redes que parezca una luz de «en línea».",
+      "**Don't** usar el subrayado de marca en las pestañas de red: la marca del menú es solo la red activa del riel."
+    ]
+  }
+}

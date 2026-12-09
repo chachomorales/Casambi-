@@ -16,6 +16,7 @@ from __future__ import annotations
 import functools
 import io
 import json
+import math
 import os
 import re
 import secrets
@@ -27,6 +28,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from markupsafe import Markup, escape
 from PIL import Image, ImageOps
 from flask import (
     Flask,
@@ -62,6 +64,11 @@ from report import (
     avisos_portada,
     resumen_red,
     DIAS_RESUMEN,
+    MIN_CAIDAS_PARCIALES,
+    MIN_CORTES_RED_AVISO,
+    MIN_CORTES_RED_FALLO,
+    MIN_SIN_SENAL_FALLO,
+    PROPORCION_SIN_SENAL_FALLO,
     TEXTO_SIN_HISTORIAL,
     lectura_sensor,
     medida_electrica,
@@ -630,17 +637,187 @@ def _actualizar_fila_resumen(network_id: str, network: dict, state: dict,
 
 def _cifras_portada(redes: list[dict]) -> dict:
     visibles = [r for r in redes if r["nivel"] == "online"]
+    caidos = [r for r in redes if r["nivel"] == "gateway-offline"]
     return {
         "redes":          len(redes),
         "equipos":        sum(r["total"] for r in redes),
         "visibles":       len(visibles),
         "con_lectura":    sum(r["total"] for r in visibles),
-        "gateway_caido":  sum(1 for r in redes if r["nivel"] == "gateway-offline"),
+        "gateway_caido":  len(caidos),
+        # Los dos casos de «gateway sin responder» no pesan igual: un CGW-1 es
+        # una avería; un móvil o una tableta apagados, lo normal.
+        "fijo_caido":     sum(1 for r in caidos if r["gateway_fijo"]),
+        "movil_apagado":  sum(1 for r in caidos if not r["gateway_fijo"]),
         "sin_gateway":    sum(1 for r in redes if r["nivel"] == "sin-gateway"),
+        "vacias":         sum(1 for r in redes if r["nivel"] == "sin-dispositivos"),
         "sin_senal":      sum(r["no_responden"] for r in visibles),
         "cortes_red":     sum(r["cortes_red"] for r in redes),
         "con_error":      sum(1 for r in redes if r["nivel"] == "error"),
     }
+
+
+def _marcas_red(redes: list[dict], avisos: list[dict] | None = None) -> dict:
+    """
+    La marca de estado de cada red: actuar, revisar, bien, nada o error.
+
+    Sale de avisos_portada(), así que la barra lateral, la tabla y la lista
+    «Necesita atención» no pueden contar cosas distintas. «nada» es la red sin
+    nada que vigilar —sin gateway, vacía o con un móvil apagado de pasarela—:
+    se dibuja en gris, nunca como avería.
+    """
+    if avisos is None:
+        avisos = avisos_portada(redes)
+    por_aviso = {a["id"]: ("actuar" if a["grave"] else "revisar") for a in avisos}
+    marcas = {}
+    for r in redes:
+        if r["id"] in por_aviso:
+            marcas[r["id"]] = por_aviso[r["id"]]
+        elif r["nivel"] == "error":
+            marcas[r["id"]] = "error"
+        elif r["nivel"] == "online":
+            marcas[r["id"]] = "bien"
+        else:
+            marcas[r["id"]] = "nada"
+    return marcas
+
+
+# ── La cadena Nube → Gateway → Malla ─────────────────────────────────────────
+# Cada red de la portada se dibuja como su cadena, porque el diagnóstico entero
+# depende de dónde se corta: si el gateway no responde, la malla parece apagada
+# aunque esté sana. Los umbrales son los de avisos_portada(): la cadena, la
+# tabla y la lista «Necesita atención» no pueden contar cosas distintas.
+
+UMBRALES_PORTADA = {
+    "cortes_aviso": MIN_CORTES_RED_AVISO,
+    "cortes_fallo": MIN_CORTES_RED_FALLO,
+    "caidas": MIN_CAIDAS_PARCIALES,
+}
+
+_NUBE, _GATEWAY, _MALLA, _Y, _R = 7, 69, 131, 9, 5
+
+
+def _sin_senal_grave(r: dict) -> bool:
+    leidos = r["responden"] + r["no_responden"]
+    return bool(leidos and r["no_responden"] >= MIN_SIN_SENAL_FALLO and
+                r["no_responden"] / leidos >= PROPORCION_SIN_SENAL_FALLO)
+
+
+def _nodo(x: int, clase: str = "", discontinuo: bool = False) -> str:
+    extra = ' stroke-dasharray="2 2"' if discontinuo else ""
+    return f'<circle class="nodo {clase}" cx="{x}" cy="{_Y}" r="{_R}"{extra}/>'
+
+
+def _linea(x1: int, x2: int, clase: str = "") -> str:
+    return f'<line class="tramo {clase}" x1="{x1}" y1="{_Y}" x2="{x2}" y2="{_Y}"/>'
+
+
+def _relleno_malla(fraccion: float) -> str:
+    """Los equipos con señal, como porción del nodo de la malla."""
+    r = _R - 1.6
+    if fraccion >= 0.995:
+        return f'<circle class="relleno" cx="{_MALLA}" cy="{_Y}" r="{r:.2f}"/>'
+    if fraccion <= 0.005:
+        return ""
+    angulo = 2 * math.pi * fraccion
+    x = _MALLA + r * math.sin(angulo)
+    y = _Y - r * math.cos(angulo)
+    grande = 1 if fraccion > 0.5 else 0
+    return (f'<path class="relleno" d="M{_MALLA} {_Y} L{_MALLA} {_Y - r:.2f} '
+            f'A{r:.2f} {r:.2f} 0 {grande} 1 {x:.2f} {y:.2f} Z"/>')
+
+
+@app.template_global("cadena")
+def cadena(r: dict) -> Markup:
+    """El SVG de la cadena de una fila del resumen, con su descripción."""
+    nivel = r["nivel"]
+    partes: list[str] = []
+    if nivel == "online":
+        if r["cortes_red"] >= MIN_CORTES_RED_AVISO:
+            grave = r["cortes_red"] >= MIN_CORTES_RED_FALLO
+            partes.append(_linea(_NUBE + _R, _GATEWAY - _R,
+                                 "tramo-corta " + ("tramo-mal" if grave else "tramo-ojo")))
+            dice = [f"{r['cortes_red']} cortes de toda la red"]
+        else:
+            partes.append(_linea(_NUBE + _R, _GATEWAY - _R))
+            dice = ["nube y gateway enlazados"]
+        if r["caidas_parciales"] >= MIN_CAIDAS_PARCIALES:
+            partes.append(_linea(_GATEWAY + _R, _MALLA - _R, "tramo-entra tramo-ojo"))
+            dice.append("equipos que entran y salen")
+        else:
+            partes.append(_linea(_GATEWAY + _R, _MALLA - _R))
+        leidos = r["responden"] + r["no_responden"]
+        if _sin_senal_grave(r):
+            anillo = "nodo-mal"
+        elif r["no_responden"]:
+            anillo = "nodo-ojo"
+        else:
+            anillo = ""
+        partes += [_nodo(_NUBE), _nodo(_GATEWAY), _nodo(_MALLA, anillo),
+                   _relleno_malla(r["responden"] / leidos if leidos else 1)]
+        dice.append(f"{r['responden']} de {leidos} equipos con señal" if leidos
+                    else "sin equipos que respondan")
+    elif nivel == "gateway-offline" and r.get("gateway_fijo"):
+        # El enlace roto entre la nube y un gateway que debería estar encendido
+        medio = (_NUBE + _GATEWAY) // 2
+        partes += [_linea(_NUBE + _R, medio - 4, "tramo-mal"),
+                   _linea(medio + 4, _GATEWAY - _R, "tramo-mal"),
+                   f'<line class="corte" x1="{medio - 3}" y1="{_Y + 5}" x2="{medio - 1}" y2="{_Y - 5}"/>',
+                   f'<line class="corte" x1="{medio + 1}" y1="{_Y + 5}" x2="{medio + 3}" y2="{_Y - 5}"/>',
+                   _linea(_GATEWAY + _R, _MALLA - _R, "tramo-gris"),
+                   _nodo(_NUBE), _nodo(_GATEWAY, "nodo-mal"), _nodo(_MALLA, "nodo-gris")]
+        dice = [f"el gateway {r['gateway']} no responde", "la malla queda sin lectura"]
+    elif nivel == "gateway-offline":
+        partes += [_linea(_NUBE + _R, _GATEWAY - _R, "tramo-gris"),
+                   _linea(_GATEWAY + _R, _MALLA - _R, "tramo-gris"),
+                   _nodo(_NUBE, "nodo-gris"), _nodo(_GATEWAY, "nodo-gris"),
+                   _nodo(_MALLA, "nodo-gris")]
+        dice = ["pasarela móvil apagada", "sin lectura desde la nube"]
+    elif nivel == "sin-gateway":
+        partes += [_linea(_NUBE + _R, _MALLA - _R, "tramo-ausente"),
+                   _nodo(_NUBE, "nodo-gris"), _nodo(_MALLA, "nodo-gris")]
+        dice = ["sin gateway: la nube no ve la malla"]
+    elif nivel == "sin-dispositivos":
+        partes += [_linea(_NUBE + _R, _MALLA - _R, "tramo-ausente"),
+                   _nodo(_NUBE, "nodo-gris"), _nodo(_MALLA, "nodo-gris", discontinuo=True)]
+        dice = ["red sin equipos"]
+    else:
+        partes += [_linea(_NUBE + _R, _MALLA - _R, "tramo-ausente"),
+                   _nodo(_NUBE, "nodo-gris", True), _nodo(_GATEWAY, "nodo-gris", True),
+                   _nodo(_MALLA, "nodo-gris", True)]
+        dice = ["no se pudo leer"]
+    etiqueta = escape("Cadena nube, gateway, malla: " + "; ".join(dice))
+    return Markup(f'<svg class="cadena" viewBox="0 0 138 18" role="img" '
+                  f'aria-label="{etiqueta}"><title>{etiqueta}</title>'
+                  + "".join(partes) + "</svg>")
+
+
+# Cuánto tiene que tener una lectura para que Actualizar la rehaga. Dos
+# pasadas por las 46 redes en un minuto bastaron para que la nube respondiera
+# 429 (2026-11-24); un doble clic no debe repetir la lectura.
+ESPERA_ACTUALIZAR = 2 * 60
+
+
+def _resumen_actualizandose() -> bool:
+    with _tasks_lock:
+        tarea = _task_por_clave.get("resumen")
+        return bool(tarea and _tasks.get(tarea, {}).get("active"))
+
+
+@app.context_processor
+def _marcas_para_la_barra():
+    """
+    La barra lateral pinta cada red con su estado si hay un resumen leído,
+    aunque haya caducado: una marca de hace una hora es mejor pista que
+    ninguna, y la portada ya dice de cuándo es la lectura.
+    """
+    with _state_lock:
+        resumen = _state.get("resumen")
+    if not resumen:
+        return {"marcas_red": {}}
+    try:
+        return {"marcas_red": _marcas_red(resumen["redes"])}
+    except Exception:
+        return {"marcas_red": {}}
 
 
 # ── Registro de temperatura y medidas eléctricas ─────────────────────────────
@@ -1680,6 +1857,7 @@ def index():
         return _pantalla_carga("Leyendo el estado de las redes",
                                url_for("index"), tarea)
 
+    avisos = avisos_portada(resumen["redes"])
     return render_template(
         "index.html",
         networks=_get_networks(),
@@ -1688,9 +1866,13 @@ def index():
         cuentas=credentials.list_accounts(_HOME),
         resumen=resumen,
         cifras=_cifras_portada(resumen["redes"]),
-        avisos=avisos_portada(resumen["redes"]),
+        avisos=avisos,
+        marcas=_marcas_red(resumen["redes"], avisos),
         dias_resumen=DIAS_RESUMEN,
         version_resumen=_version_resumen(),
+        actualizando=_resumen_actualizandose(),
+        umbral=UMBRALES_PORTADA,
+        caduca_min=VIDA_RESUMEN // 60,
         monitor_minutos=config.MONITOR_MINUTOS if config.MONITOR_ACTIVO else None,
     )
 
@@ -1703,9 +1885,23 @@ def resumen_version():
 
 @app.route("/resumen/refresh", methods=["POST"])
 def resumen_refresh():
-    """Vuelve a leer todas las redes. POST por lo mismo que networks_refresh."""
+    """
+    Vuelve a leer todas las redes. POST por lo mismo que networks_refresh.
+
+    No olvida el resumen que hay: lo relee en segundo plano y la portada lo
+    sigue enseñando mientras tanto. Antes lo borraba, y entonces una red que
+    respondía 429 justo en ese momento ya no tenía fila anterior que conservar
+    y salía «No se pudo leer»: la portada en rojo que el resto del código evita.
+    """
     with _state_lock:
-        _state["resumen"] = None
+        resumen = _state["resumen"]
+    if resumen is None:
+        return redirect(url_for("index"))
+    if time.monotonic() - resumen["momento"] < ESPERA_ACTUALIZAR:
+        flash("La lectura es de hace menos de dos minutos. Espera un poco antes "
+              "de repetirla: Casambi limita las lecturas seguidas.", "aviso")
+    elif _networks_loaded():
+        _start_loading("resumen", _cargar_resumen)
     return redirect(url_for("index"))
 
 
@@ -1723,7 +1919,11 @@ def networks_refresh():
     """
     with _state_lock:
         _state["networks"] = None
-        _state["resumen"] = None
+        # El resumen no se tira: se da por caducado, para que index() lo relea
+        # y `_cargar_resumen` tenga la lectura anterior a la que agarrarse si
+        # la nube responde 429. Tirarlo dejaba la portada en «No se pudo leer».
+        if _state["resumen"] is not None:
+            _state["resumen"] = {**_state["resumen"], "momento": float("-inf")}
     return redirect(url_for("index"))
 
 
@@ -2554,10 +2754,10 @@ def manifest():
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#F4F7FB",   # --bg, para la pantalla de arranque
-        # Blanco, el mismo de la barra superior: tiñe la barra del navegador y
+        "background_color": "#0C0C0D",   # --fondo, para la pantalla de arranque
+        # El casi negro de la barra superior: tiñe la barra del navegador y
         # así no se ve costura entre el navegador y la cabecera de la app.
-        "theme_color": "#FFFFFF",
+        "theme_color": "#0C0C0D",
         "icons": [
             {"src": url_for("static", filename="iconos/icono-192.png"),
              "sizes": "192x192", "type": "image/png", "purpose": "any"},

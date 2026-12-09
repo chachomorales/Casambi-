@@ -12,8 +12,8 @@
 <body>
   <main class="content">
     <div class="hero">
-      <img src="{{ url_for('logos', filename='impelsa_logo.png') }}"
-           alt="Impelsa" class="brand-logo">
+      <img src="{{ url_for('logos', filename='casambi_logo.svg') }}"
+           alt="Casambi" class="brand-logo" width="132" height="20">
       <h1>{{ titulo or 'Algo ha ido mal' }}</h1>
       <div class="flash flash-error">{{ mensaje }}</div>
       {% if ayuda %}<p>{{ ayuda }}</p>{% endif %}

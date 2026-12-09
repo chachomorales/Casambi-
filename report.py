@@ -1042,6 +1042,9 @@ MIN_CORTES_RED_AVISO = 2
 MIN_CORTES_RED_FALLO = 5
 MIN_CAIDAS_PARCIALES = 20
 PROPORCION_SIN_SENAL_FALLO = 0.1
+# Y nunca por un solo equipo: en una red de ocho, uno sin señal ya es el 12 %,
+# y salía en rojo igual que una red con cincuenta cortes.
+MIN_SIN_SENAL_FALLO = 2
 
 
 def resumen_red(network: dict, state: dict, registro: dict | None,
@@ -1093,9 +1096,8 @@ def avisos_portada(redes: list[dict]) -> list[dict]:
         if r["nivel"] == "online" and r["no_responden"]:
             leidos = r["responden"] + r["no_responden"]
             partes.append(f"{r['no_responden']} de {leidos} equipos sin señal")
-            grave |= r["no_responden"] / leidos >= PROPORCION_SIN_SENAL_FALLO
-        if r["con_aviso"]:
-            partes.append(f"{r['con_aviso']} con aviso de estado")
+            grave |= (r["no_responden"] >= MIN_SIN_SENAL_FALLO and
+                      r["no_responden"] / leidos >= PROPORCION_SIN_SENAL_FALLO)
         if r["cortes_red"] >= MIN_CORTES_RED_AVISO:
             partes.append(f"{r['cortes_red']} cortes de toda la red en "
                           f"{DIAS_RESUMEN} días, {r['red_caida']} sin conexión")
@@ -1106,7 +1108,14 @@ def avisos_portada(redes: list[dict]) -> list[dict]:
                           f"{DIAS_RESUMEN} días")
             detalles.append("Equipos que entran y salen de la malla")
         if r["nivel"] == "gateway-offline" and r["gateway_fijo"]:
+            # Un CGW-1 debería estar siempre encendido: sin él la red entera
+            # queda a ciegas, así que es de actuar.
             partes.append(f"el gateway {r['gateway']} no responde")
+            grave = True
+        # El `condition` que la API no documenta va al final: sabemos que
+        # existe, no lo que significa, y no debe tapar lo que sí se entiende.
+        if r["con_aviso"]:
+            partes.append(f"{r['con_aviso']} con aviso de estado")
         if partes:
             avisos.append({
                 "id": r["id"], "nombre": r["nombre"], "grave": grave,
