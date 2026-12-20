@@ -312,7 +312,30 @@ data-red="{{ r.id }}" data-nombre="{{ r.nombre }}" data-estado="{{ etiqueta(r) }
       filtro = b.dataset.filtro;
       pastillas.forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
       aplicar();
+      verPastilla(b);
     }));
+
+    // En el teléfono las pastillas son una fila que rueda: el degradado dice
+    // por qué lado queda más, y la elegida se trae a la vista. Con scrollLeft
+    // y no scrollIntoView, que arrastraría también la página.
+    const fila = document.querySelector('.filtros-estado');
+    function bordes() {
+      if (!fila) return;
+      const max = fila.scrollWidth - fila.clientWidth;
+      fila.classList.toggle('tabs-mas-izq', fila.scrollLeft > 4);
+      fila.classList.toggle('tabs-mas-der', fila.scrollLeft < max - 4);
+    }
+    function verPastilla(b) {
+      if (!fila || fila.scrollWidth <= fila.clientWidth) return;
+      const izq = b.offsetLeft - fila.offsetLeft, der = izq + b.offsetWidth;
+      if (izq < fila.scrollLeft + 34) fila.scrollLeft = izq - 34;
+      else if (der > fila.scrollLeft + fila.clientWidth - 34) fila.scrollLeft = der - fila.clientWidth + 34;
+    }
+    if (fila) {
+      fila.addEventListener('scroll', bordes, {passive: true});
+      window.addEventListener('resize', bordes);
+      bordes();
+    }
     if (buscador) {
       buscador.addEventListener('input', aplicar);
       // Al recargarse sola, la búsqueda y el filtro que estaban puestos siguen
@@ -405,7 +428,8 @@ data-red="{{ r.id }}" data-nombre="{{ r.nombre }}" data-estado="{{ etiqueta(r) }
       });
       const titulo = document.createElement('b');
       titulo.textContent = cambios.length
-        ? 'Cambios desde la lectura de las ' + anterior.hora
+        ? cambios.length + (cambios.length === 1 ? ' cambio' : ' cambios') +
+          ' desde la lectura de las ' + anterior.hora
         : 'Sin cambios desde la lectura de las ' + anterior.hora;
       caja.appendChild(titulo);
       cambios.forEach(([nombre, texto]) => {

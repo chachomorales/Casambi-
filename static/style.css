@@ -1637,9 +1637,36 @@ tbody tr.row-highlight { background: var(--acento-fondo); }
   .card-num { font-size: 24px; }
 
   .portada-cabecera .portada-frase { font-size: 23px; }
-  .portada-flota { gap: 4px 14px; }
-  .filtros-estado { gap: 6px; }
-  .filtro-estado { min-height: 44px; }
+  /* Lo de arriba, en lo justo para que la primera ficha quepa entera en la
+     primera pantalla. La flota en texto se va: lo que dice está en las
+     pastillas y en la fila de las plegadas («27 sin gateway · 8 con…»). */
+  .portada-flota { display: none; }
+  .portada-cabecera { margin-bottom: 18px; }
+  /* Las pastillas, en una sola fila que rueda, como las pestañas de la red */
+  .filtros-estado {
+    flex-wrap: nowrap; gap: 6px;
+    margin-bottom: 22px;
+    overflow-x: auto; scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filtros-estado::-webkit-scrollbar { display: none; }
+  .filtro-estado { flex: none; min-height: 44px; padding: 0 14px; }
+  .filtros-estado.tabs-mas-der {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent);
+            mask-image: linear-gradient(to right, #000 calc(100% - 34px), transparent);
+  }
+  .filtros-estado.tabs-mas-izq {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 34px), transparent);
+            mask-image: linear-gradient(to left, #000 calc(100% - 34px), transparent);
+  }
+  .filtros-estado.tabs-mas-izq.tabs-mas-der {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 34px, #000 calc(100% - 34px), transparent);
+            mask-image: linear-gradient(to right, transparent, #000 34px, #000 calc(100% - 34px), transparent);
+  }
+  /* Los cambios, en una línea: cada ficha o fila cambiada ya lleva su nota */
+  .portada-cambios { margin-bottom: 18px; min-height: 0; }
+  .portada-cambios b { margin-bottom: 0; }
+  .portada-cambios div { display: none; }
   .fichas { grid-template-columns: 1fr; gap: 12px; }
   .ficha { padding: 16px; }
   /* En el teléfono la lista ya son fichas apiladas: sin el panel alrededor */
@@ -1729,4 +1756,32 @@ tbody tr.row-highlight { background: var(--acento-fondo); }
   /* 28px se arrastra bien con ratón y mal con el dedo */
   .plano-marker { min-width: 34px; height: 34px; border-radius: 17px; font-size: 12px; }
   .plano-nodo   { min-width: 34px; height: 30px; border-radius: 15px; font-size: 12px; }
+}
+
+/* ── Globo de estado sobre los marcadores del plano ─────────────────────── */
+.plano-globo {
+  position: absolute;
+  z-index: 50;
+  min-width: 200px;
+  max-width: 300px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(31,56,100,.2);
+  font-size: 12px;
+  pointer-events: none;
+}
+.plano-globo-titulo { font-weight: 700; color: var(--navy); margin-bottom: 4px; font-size: 13px; }
+.plano-globo dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 8px 0 0; }
+.plano-globo dt { color: #778; }
+.plano-globo dd { margin: 0; color: var(--text); }
+.plano-globo .hint { margin: 8px 0 0; }
+.plano-globo-color {
+  display: inline-block;
+  width: 12px; height: 12px;
+  margin-right: 6px;
+  border-radius: 3px;
+  border: 1px solid rgba(0,0,0,.2);
+  vertical-align: -2px;
 }
