@@ -60,6 +60,7 @@ from report import (
     celdas_lectura,
     columnas_lectura,
     diagnostico_conectividad,
+    EST_SIN_LECTURA,
     historial_conexion,
     avisos_portada,
     resumen_red,
@@ -1547,6 +1548,111 @@ def _clave_natural(texto) -> list:
             for t in re.split(r"(\d+)", str(texto)) if t]
 
 
+# ── Globo de estado sobre los marcadores del plano ───────────────────────────
+# Lo que se ve al pasar el ratón por un marcador: si la luminaria está
+# encendida, apagada o regulada, su color si es RGBW y lo demás que mande el
+# estado. Se arma aquí y no en el JS para que las reglas (qué cuenta como
+# apagada, cuándo no hay lectura) sean las mismas que en Conectividad.
+
+# Controles del estado que ya tienen su propia línea en el globo. Cualquier
+# otro se enseña tal cual, con su nombre: así un tipo nuevo no desaparece.
+_CONTROLES_CONOCIDOS = {"Dimmer", "OnOff", "Color", "White", "Presence", "Lux",
+                        "BatteryLevel", "Overheat", "PushButton"}
+
+
+def _controles_vivos(live: dict) -> list[dict]:
+    return [c for grupo in (live.get("controls") or [])
+            for c in (grupo if isinstance(grupo, list) else [grupo])
+            if isinstance(c, dict)]
+
+
+def _texto_luz(live: dict) -> str:
+    """«Apagada», «Encendida» o «Regulada al 40 %», según on y dimLevel."""
+    nivel = live.get("dimLevel")
+    if not live.get("on") or nivel == 0:
+        return "Apagada"
+    if nivel is None or nivel >= 0.995:
+        return "Encendida"
+    return f"Regulada al {round(nivel * 100)} %"
+
+
+def _estado_para_plano(elementos: list, state_units: dict, dispositivos: list,
+                       grupos_por_id: dict) -> dict:
+    """{unit_id: {titulo, estado, clase, color, filas}} para el globo del plano."""
+    por_id = {str(d["id"]): d for d in dispositivos}
+    globos = {}
+    for e in elementos:
+        uid = str(e["id"])
+        live = state_units.get(e["id"]) or state_units.get(uid) or {}
+        diag = por_id.get(uid, {})
+        estado = diag.get("estado") or EST_SIN_LECTURA
+        responde = estado == "Responde"
+        filas: list[list[str]] = []
+        color = None
+
+        if responde:
+            controles = _controles_vivos(live)
+            if e.get("category") == "Luminaria" or live.get("dimLevel") is not None:
+                filas.append(["Luz", _texto_luz(live)])
+            dimmers = [c for c in controles if c.get("type") == "Dimmer"
+                       and isinstance(c.get("value"), (int, float))]
+            # Con un solo canal ya lo dice «Luz»; con varios, cada uno.
+            if len(dimmers) > 1:
+                for c in dimmers:
+                    filas.append([c.get("name") or "Canal", f"{round(c['value'] * 100)} %"])
+            vivo_color = _color_de_estado(live)
+            if vivo_color and vivo_color.get("rgb"):
+                color = vivo_color["rgb"]
+                filas.append(["Color", color])
+            if vivo_color and vivo_color.get("blanco") is not None:
+                filas.append(["Blanco", f"{vivo_color['blanco']} %"])
+            for c in controles:
+                tipo, valor = c.get("type"), c.get("value")
+                if tipo == "OnOff" and isinstance(valor, (int, float)):
+                    filas.append([c.get("name") or "Relé",
+                                  "Encendido" if valor else "Apagado"])
+                elif tipo == "Presence" and c.get("status") in ("present", "absent"):
+                    filas.append(["Presencia", "Hay alguien" if c["status"] == "present"
+                                  else "Nadie"])
+                elif tipo == "Lux" and isinstance(valor, (int, float)):
+                    filas.append(["Luz natural", f"{round(valor)} lx"])
+                elif tipo == "BatteryLevel" and isinstance(valor, (int, float)):
+                    filas.append(["Batería", f"{round(valor * 100)} %"])
+                elif tipo == "Overheat" and c.get("status"):
+                    filas.append(["Sobrecalentamiento", "No" if c["status"] == "ok"
+                                  else str(c["status"])])
+                elif tipo not in _CONTROLES_CONOCIDOS and tipo:
+                    dato = valor if valor is not None else c.get("status")
+                    if dato is not None:
+                        filas.append([c.get("name") or tipo, str(dato)])
+            if diag.get("escena") and diag["escena"] != "-":
+                filas.append(["Escena activa", diag["escena"]])
+
+        temperatura = temperatura_unidad(live)
+        if temperatura:
+            filas.append(["Temperatura", texto_temperatura(temperatura)])
+        medida = medida_electrica(live)
+        if medida:
+            filas.append(["Medición", texto_medida(medida)])
+        if diag.get("aviso"):
+            filas.append(["Aviso", diag["aviso"]])
+        modelo = " ".join(x for x in (e.get("vendor"), e.get("model")) if x and x != "-")
+        if modelo:
+            filas.append(["Modelo", modelo])
+        grupo = grupos_por_id.get(live.get("groupId") or e.get("groupId"))
+        if grupo:
+            filas.append(["Grupo", grupo])
+
+        globos[uid] = {
+            "titulo": f"{e.get('name') or 'ID ' + uid} · ID {uid}",
+            "estado": estado,
+            "clase": estado.lower().replace(" ", "-"),
+            "color": color,
+            "filas": filas,
+        }
+    return globos
+
+
 def _build_report_context(network_id: str, data: dict) -> dict:
     network = data["network"]
     fixtures = data["fixtures"]
@@ -1733,6 +1839,10 @@ def _build_report_context(network_id: str, data: dict) -> dict:
             }
             for e in elementos
         },
+        "estado_plano": _estado_para_plano(
+            elementos, state_units,
+            diagnostico_conectividad(network, data["state"])["dispositivos"],
+            {g.get("id"): g.get("name") for g in groups}),
     }
 
 

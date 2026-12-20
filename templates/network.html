@@ -669,6 +669,8 @@
 
 <!-- Planos -->
 <section class="tab-panel" id="panel-planos">
+  {#- Estado de cada unidad para el globo de los marcadores; no se ejecuta. #}
+  <script type="application/json" id="estado-plano" nonce="{{ csp_nonce() }}">{{ estado_plano|tojson }}</script>
   <div class="planos-toolbar">
     <form action="{{ url_for('plano_upload', network_id=network_id) }}" method="post"
           enctype="multipart/form-data" class="plano-upload-form">
@@ -772,7 +774,7 @@
         <div class="plano-marker pm-{{ elementos_map.get(uid, {}).get('cat', '') }}"
              data-unit="{{ uid }}"
              data-x="{{ (pos.x * 100)|round(3) }}" data-y="{{ (pos.y * 100)|round(3) }}"
-             title="{{ elementos_map.get(uid, {}).get('name', 'ID ' + uid) }}">{{ uid }}</div>
+             aria-label="{{ elementos_map.get(uid, {}).get('name', 'ID ' + uid) }}">{{ uid }}</div>
         {% endfor %}
         {% endif %}
       </div>
@@ -1397,7 +1399,8 @@
         m.className = 'plano-marker pm-' + (info.cat || '');
         m.dataset.unit = unitId;
         m.textContent = unitId;
-        m.title = info.name || ('ID ' + unitId);
+        // Sin `title`: el globo de estado ya lo dice, y el del navegador lo tapaba.
+        m.setAttribute('aria-label', info.name || ('ID ' + unitId));
         canvas.appendChild(m);
       }
       m.style.left = (x * 100).toFixed(3) + '%';
@@ -1920,6 +1923,83 @@
     }
     document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', siVisible));
     siVisible();
+  })();
+</script>
+<script nonce="{{ csp_nonce() }}">
+  // Globo de estado al pasar el ratón por un marcador del plano: encendida,
+  // apagada o regulada, el color si es RGBW y lo demás que mande el estado.
+  (function () {
+    const fuente = document.getElementById('estado-plano');
+    if (!fuente) return;
+    let estados = {};
+    try { estados = JSON.parse(fuente.textContent); } catch (e) { return; }
+    const globo = document.createElement('div');
+    globo.className = 'plano-globo';
+    globo.hidden = true;
+    document.body.appendChild(globo);
+    let arrastrando = false;
+
+    function mostrar(marcador) {
+      const info = estados[marcador.dataset.unit];
+      if (!info || arrastrando) return;
+      globo.textContent = '';
+      const cab = document.createElement('div');
+      cab.className = 'plano-globo-titulo';
+      cab.textContent = info.titulo;
+      const estado = document.createElement('span');
+      estado.className = 'estado estado-' + info.clase;
+      estado.textContent = info.estado;
+      globo.append(cab, estado);
+      const tabla = document.createElement('dl');
+      info.filas.forEach(([etiqueta, valor]) => {
+        const dt = document.createElement('dt');
+        dt.textContent = etiqueta;
+        const dd = document.createElement('dd');
+        if (etiqueta === 'Color' && info.color) {
+          const muestra = document.createElement('i');
+          muestra.className = 'plano-globo-color';
+          muestra.style.background = info.color;
+          dd.appendChild(muestra);
+        }
+        dd.append(valor);
+        tabla.append(dt, dd);
+      });
+      if (!info.filas.length) {
+        const nada = document.createElement('p');
+        nada.className = 'hint';
+        nada.textContent = 'Sin lectura: el gateway no responde o el equipo no está en línea.';
+        globo.appendChild(nada);
+      } else {
+        globo.appendChild(tabla);
+      }
+      globo.hidden = false;
+      // Encima del marcador si cabe; si no, debajo. Siempre dentro del ancho.
+      const r = marcador.getBoundingClientRect();
+      const g = globo.getBoundingClientRect();
+      let top = r.top + window.scrollY - g.height - 10;
+      if (r.top - g.height - 10 < 0) top = r.bottom + window.scrollY + 10;
+      let left = r.left + window.scrollX + r.width / 2 - g.width / 2;
+      left = Math.max(window.scrollX + 8,
+                      Math.min(left, window.scrollX + document.documentElement.clientWidth - g.width - 8));
+      globo.style.top = top + 'px';
+      globo.style.left = left + 'px';
+    }
+    function ocultar() { globo.hidden = true; }
+
+    document.addEventListener('mouseover', ev => {
+      const m = ev.target.closest && ev.target.closest('.plano-marker');
+      if (m) mostrar(m);
+    });
+    document.addEventListener('mouseout', ev => {
+      const m = ev.target.closest && ev.target.closest('.plano-marker');
+      if (m && !m.contains(ev.relatedTarget)) ocultar();
+    });
+    // Mientras se arrastra un marcador el globo estorba.
+    document.addEventListener('pointerdown', ev => {
+      if (ev.target.closest && ev.target.closest('.plano-marker')) { arrastrando = true; ocultar(); }
+    });
+    document.addEventListener('pointerup', () => { arrastrando = false; });
+    window.addEventListener('scroll', ocultar, {passive: true});
   })();
 </script>
 {% endblock %}
