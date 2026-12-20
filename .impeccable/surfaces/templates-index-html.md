@@ -7,15 +7,15 @@ related_targets: ["templates/base.html","static/style.css"]
 
 # Portada (Resumen de redes)
 
-Mode: Operate. Laptop, iPad, phone and a wall screen left open; Impelsa technicians. Task: see at a glance which networks need action and where each one's chain breaks, without phone gateways or no-gateway networks reading as faults. First surface of the new Casambi world, which then extends to every page (base.html, style.css).
+Mode: Operate. Laptop, iPad, phone and a wall screen left open in an office by day; Impelsa technicians. Task: see at a glance which networks need action and why, without phone gateways or no-gateway networks reading as faults. First surface of the light Impelsa world, which then extends to every page (base.html, style.css); the Excel keeps its own palette.
 
-Pinned by the user (2026-12-07): Casambi look everywhere (near-black, white type, gradient only on identity: wordmark, active item, focus); status colours separate from the brand, red only for act-now; Impelsa logo cut out to white as a small maker's mark. Scope of this build: shared shell + portada with critique P1 fixes F1, F2, F4, F5, F6 and inactive networks folded (F18). Wall mode (?pantalla=1) and phone compaction are a later adapt pass.
+Pinned by the user (2026-12-19): the dark Casambi look is rejected; light, unloaded, with the Impelsa look drawn from impelsa.com and the Impelsa Casambi catalogue; only the Impelsa logo (no Casambi logo, no Casambi gradient). Chose "Ficha de catálogo". Wall mode (?pantalla=1) and phone compaction stay a later adapt pass.
 
 ## Direction contract
 
-THESIS: Every network is its chain, Nube → Gateway → Malla, and the page shows where it breaks; refuses the KPI-tile dashboard whose colours accuse healthy equipment.
-OWN-WORLD: Near-black ground, lifted near-black rail, white type, grey secondary, 1px hairlines; the yellow-to-red Casambi gradient only on the wordmark, the active marker and focus; status red/amber/grey/white each with a drawn mark and a word; no filled tiles, big tabular figures over small labels.
-STORY: The technician reads the one sentence (how many need action, how much of the fleet the cloud can see), scans the chains for breaks, opens the network that needs them, and trusts that grey means "nothing to watch", not "broken".
-FIRST VIEWPORT: Rail left with wordmark, search, networks each with their real state mark. Main: title, live reading age, quiet Actualizar; the sentence at display scale with a segmented bar of the 48 networks by state; then the attention list; then the table Red · Cadena · Qué pasa · 7 días with a sticky header, quiet networks folded into one counted line.
-FORM: Cloud-to-Mesh Chain (electrical single-line diagram), position 1 of 7 on the grounded list, chosen as Impeccable's pick; seed:d30d6074cb596f92
+THESIS: Each network shown the way Impelsa shows a product in its own catalogue: state pills filter the fleet, the networks to act on are white sheets with the Nube → Gateway → Malla chain as their spec line; refuses the KPI-tile admin panel and the dark monitoring wall.
+OWN-WORLD: Warm off-white ground #FAF7F2, white panels with warm hairlines and 16 px corners, Impelsa navy #002145 as the ink, sky blue #29ABE2 only for identity and selection; Lexend Deca for headings and figures, system sans for tables; navy pills for the selected filter; status red/amber/grey each with a drawn mark and a word, never as fills.
+STORY: The technician reads the catalogue headline (how many need attention, how much the cloud can see, when it was read), narrows with a pill if needed, reads each attention sheet's chain and line of what happens, opens the network, and trusts that grey means nothing to watch.
+FIRST VIEWPORT: Left rail on white with the navy Impelsa logo at its head and the networks with their marks. Main: the headline (N para actuar in red, N para revisar in amber, then how many units the cloud sees) with the reading age, search and a navy Actualizar on its right; one text line of how the fleet looks from the cloud; the row of state pills with counts; the attention sheets in a grid of four, status as mark and word on each sheet's top line; the compact list of the other networks in a white panel below.
+FORM: Ficha de catálogo (the Impelsa Casambi product catalogue), position 1 of 7 on the grounded list, chosen as Impeccable's pick; seed:770e393a0275696c
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

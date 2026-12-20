@@ -49,10 +49,12 @@ gateway, sleeping battery switches and phone gateways are not reported as faults
 - The Excel report's palette is centralised in `report.py` (`COLOR_*`).
 
 ## Brand Commitments
-- The interface should feel close to Casambi's own look (user decision,
-  2026-12-07). Casambi logos are in `logos/` (`casambi_logo.svg`,
-  `casambi_dark.svg`, `casambi_logo.png`); the Impelsa logo
-  (`logos/impelsa_logo.png`) identifies who made the tool and the report.
+- The interface wears the Impelsa look (user decision, 2026-12-19, replacing
+  the dark Casambi look of 2026-12-07): light and unloaded, drawn from
+  impelsa.com and Impelsa's own Casambi catalogue (impelsa-casambi.netlify.app):
+  warm off-white ground, Impelsa navy ink, sky blue accent, white rounded
+  panels, Lexend Deca. Only the Impelsa logo appears; no Casambi logo or
+  gradient in the interface.
 - Voice: plain, precise Spanish; states uncertainty honestly ("Sin lectura",
   "Gateway o energía") rather than guessing a cause.
 

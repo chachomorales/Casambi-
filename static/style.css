@@ -1,77 +1,79 @@
-/* ══ Mundo visual: el de Casambi ═════════════════════════════════════════════
-   Fondo casi negro, letra blanca y el degradado amarillo → rojo de la marca
-   solo en lo que es identidad: el logotipo, la red elegida y el foco. Nunca
-   como estado: aquí el ámbar y el rojo quieren decir «revisar» y «actuar», y
-   un degradado de marca que también los usara acabaría acusando a equipos
-   sanos. Los estados llevan siempre una marca dibujada y una palabra, no solo
-   color. El Excel conserva su paleta propia en report.py (COLOR_*). */
-/* La letra de los titulares: Lexend Exa, el corte ancho de Lexend, geométrica
-   y de trazo uniforme como las mayúsculas del logotipo de Casambi. Servida desde static/ —la CSP no deja
-   cargar nada de fuera, y el .app tiene que verse igual sin red—. Es variable:
-   un fichero por juego de caracteres sirve todos los pesos. Licencia SIL OFL
-   1.1 (static/fonts/LEEME.md). */
+/* ══ Mundo visual: el de Impelsa ════════════════════════════════════════════
+   Claro y sin carga, como impelsa.com y su catálogo Casambi: fondo blanco roto
+   cálido, tinta azul marino de Impelsa, paneles blancos con filetes cálidos y
+   el celeste solo en lo que es identidad (la red elegida, el filtro activo, el
+   foco). Nunca como estado: el rojo dice «actuar», el ámbar «revisar» y el gris
+   «nada que vigilar» o «no se pudo leer», siempre con una marca dibujada y una
+   palabra, no solo color. El Excel conserva su paleta propia en report.py
+   (COLOR_*). Decisión del 2026-12-19, que sustituyó al mundo oscuro de Casambi. */
+/* La letra de los titulares y las cifras: Lexend Deca, la de impelsa.com.
+   Servida desde static/ —la CSP no deja cargar nada de fuera, y el .app tiene
+   que verse igual sin red—. Es variable: un fichero por juego de caracteres
+   sirve todos los pesos. Licencia SIL OFL 1.1 (static/fonts/LEEME.md). */
 @font-face {
-  font-family: "Lexend Exa";
+  font-family: "Lexend Deca";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("fonts/lexend-exa-latin.woff2") format("woff2");
+  src: url("fonts/lexend-deca-latin.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: "Lexend Exa";
+  font-family: "Lexend Deca";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("fonts/lexend-exa-latin-ext.woff2") format("woff2");
+  src: url("fonts/lexend-deca-latin-ext.woff2") format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  --fondo:      #0C0C0D;   /* el lienzo */
-  --riel:       #131315;   /* barra lateral y cabeceras */
-  --superficie: #18181B;   /* paneles, tablas, campos */
-  --elevada:    #1F1F23;   /* hover, fila activa */
-  --linea:      #2A2A2F;   /* filetes de 1 px */
-  --linea-viva: #3D3D44;   /* bordes de campos y botones */
+  --fondo:      #FAF7F2;   /* el lienzo: el blanco roto del catálogo */
+  --riel:       #FFFFFF;   /* barra lateral */
+  --superficie: #FFFFFF;   /* paneles, fichas, tablas, campos */
+  --elevada:    #F4EFE7;   /* hover, fila activa */
+  --linea:      #ECE4D8;   /* filetes de 1 px */
+  --linea-viva: #CFC4B3;   /* bordes de campos y botones */
 
-  --texto:      #F2F2F0;
-  --texto-2:    #A9ACB3;   /* secundario: ≥7:1 sobre el fondo */
-  --texto-3:    #8A8E96;   /* terciario: ≥4.5:1 también sobre --superficie */
+  --texto:      #002145;   /* el azul marino de Impelsa: 15:1 sobre el fondo */
+  --texto-2:    #4E5D70;   /* secundario: ≥6:1 */
+  --texto-3:    #6E6759;   /* terciario, gris cálido: ≥5:1 también sobre blanco */
 
-  --marca:      linear-gradient(90deg, #D6DE23 0%, #E58225 55%, #EE3D23 100%);
-  --marca-foco: #E58225;   /* un contorno no admite degradado */
+  --acento:      #29ABE2;  /* el celeste de Impelsa: identidad, nunca texto */
+  --acento-fondo:#E3F4FC;
+  --marca-foco:  #1170A0;  /* el contorno del foco, ≥3:1 sobre blanco y fondo */
 
-  /* Estados. «Bien» no lleva color: se lee en blanco y en silencio. */
-  --actuar:     #FF6262;
-  --revisar:    #F2B33D;
-  --sin-lectura:#8A8E96;
-  --actuar-fondo:  rgba(255, 98, 98, .13);
-  --revisar-fondo: rgba(242, 179, 61, .13);
-  --neutro-fondo:  rgba(255, 255, 255, .06);
-  /* «Cambió desde la lectura anterior»: un color que no es estado ni marca */
-  --flota-movil: #7A7E86;   /* ~4,8:1 sobre el fondo */
-  --flota-sin: #4A4D54;     /* separado del móvil por un hueco visible */
-  --cambio:     #6CC4F0;
+  /* Estados. «Bien» no lleva color: se lee en azul marino y en silencio. */
+  --actuar:     #C62D2D;   /* ≥5:1 sobre blanco y fondo */
+  --revisar:    #9A6200;   /* ámbar oscurecido para que se lea: ≥4,7:1 */
+  --sin-lectura:#8C8478;   /* marcas y trazos (≥3:1); el texto va en --texto-3 */
+  --actuar-fondo:  #FBEDEC;
+  --revisar-fondo: #FAF1E0;
+  --neutro-fondo:  rgba(0, 33, 69, .05);
+  /* «Cambió desde la lectura anterior»: un color que no es estado */
+  --cambio:     #1170A0;
 
   /* Categorías de unidad (pestañas de la red y marcadores de planos). Son
-     etiquetas, no juicios: tonos apagados que se distinguen entre sí. */
-  --cat-luminaria: #5B9BE0;
-  --cat-sensor:    #6BBF7A;
-  --cat-pulsador:  #D9915A;
-  --cat-gateway:   #A47BD6;
-  --cat-grupo:     #7F8FD6;
-  --cat-escena:    #4FB8C9;
+     etiquetas, no juicios: tonos medios que se distinguen entre sí y sobre
+     blanco. */
+  --cat-luminaria: #2E75B6;
+  --cat-sensor:    #3F8F4E;
+  --cat-pulsador:  #C9662A;
+  --cat-gateway:   #7A4FD0;
+  --cat-grupo:     #5468C4;
+  --cat-escena:    #1F8A9A;
 
   /* Planos de cobertura (COLOR_COB_* de report.py): van sobre el plano blanco */
   --cob-pared:   #C00000;
   --cob-nodo:    #00B0F0;
 
-  --letra-titular: "Lexend Exa", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --letra-titular: "Lexend Deca", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
   --sidebar-w: 248px;
-  --radio:     6px;
+  --radio:     8px;
+  --radio-ficha: 16px;     /* las fichas del catálogo */
+  --sombra:    0 1px 2px rgba(0, 33, 69, .04), 0 6px 18px rgba(0, 33, 69, .06);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -90,17 +92,17 @@ body {
   caret-color: var(--marca-foco);
 }
 
-::selection { background: rgba(229, 130, 37, .38); color: #fff; }
+::selection { background: rgba(41, 171, 226, .28); color: var(--texto); }
 a { color: var(--texto); text-underline-offset: 3px; }
 
-/* El foco es identidad: el naranja central del degradado de Casambi */
+/* El foco es identidad: el celeste de Impelsa, oscurecido para llegar a 3:1 */
 :focus-visible { outline: 2px solid var(--marca-foco); outline-offset: 2px; }
 input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; }
 
 /* Barras de desplazamiento del mundo y no del sistema */
 * { scrollbar-color: var(--linea-viva) transparent; scrollbar-width: thin; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: var(--linea-viva); border-radius: 10px; border: 2px solid var(--fondo); }
+::-webkit-scrollbar-thumb { background: var(--linea-viva); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-track { background: transparent; }
 
 /* Cifras siempre alineadas en columna */
@@ -159,7 +161,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   z-index: 30;
 }
 .topbar-inicio { display: flex; }
-.topbar-logo { width: 112px; height: auto; display: block; }
+.topbar-logo { width: 104px; height: auto; display: block; }
 
 /* Con las rayas solas no se adivinaba que detrás estaba la lista de redes, así
    que el botón se dibuja como botón y lleva rótulo y cuenta. 44px de alto es el
@@ -223,9 +225,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 
 .sidebar-brand { padding: 22px 18px 18px; }
 .sidebar-brand a { display: inline-block; }
-.brand-logo { width: 132px; height: auto; display: block; }
-/* Impelsa firma la herramienta, pequeña y al pie */
-.brand-logo-sm { width: 74px; height: auto; display: block; opacity: .72; }
+.brand-logo { width: 126px; height: auto; display: block; }
 
 .sidebar-section {
   display: flex;
@@ -280,11 +280,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   transition: background .15s, color .15s;
 }
 .net-link:hover { background: var(--elevada); color: var(--texto); }
-/* La red elegida: la línea del degradado bajo el nombre, como el trazo del
-   logotipo. Es lo único del menú que lleva marca. */
+/* La red elegida: una línea celeste bajo el nombre. Es lo único del menú que
+   lleva el color de la marca. */
 .net-link.active { color: var(--texto); font-weight: 600; background: var(--elevada); }
 .net-link.active > .net-name {
-  background-image: var(--marca);
+  background-image: linear-gradient(var(--acento), var(--acento));
   background-repeat: no-repeat;
   background-size: 100% 2px;
   background-position: 0 100%;
@@ -335,9 +335,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   font-size: 14px;
   border: 1px solid;
 }
-.flash-error { background: var(--actuar-fondo); color: #FFB3B3; border-color: rgba(255, 98, 98, .35); }
-.flash-ok    { background: var(--neutro-fondo); color: var(--texto); border-color: var(--linea-viva); }
-.flash-aviso { background: var(--revisar-fondo); color: #F8D58C; border-color: rgba(242, 179, 61, .35); }
+.flash-error { background: var(--actuar-fondo); color: #8E1F1F; border-color: #EDC3C0; }
+.flash-ok    { background: var(--superficie); color: var(--texto); border-color: var(--linea); }
+.flash-aviso { background: var(--revisar-fondo); color: #6B4500; border-color: #EBD3A6; }
 
 /* Hero (error, inicio sin cuentas) */
 .hero h1 { font-size: 28px; font-weight: 650; letter-spacing: -.01em; margin: 22px 0 12px; }
@@ -380,140 +380,194 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   transition: background .15s, border-color .15s, color .15s;
   white-space: nowrap;
 }
-.btn-primary { background: var(--texto); color: var(--fondo); }
-.btn-primary:hover { background: #fff; }
-.btn-outline { background: transparent; color: var(--texto); border-color: var(--linea-viva); }
+.btn-primary { background: var(--texto); color: #fff; }
+.btn-primary:hover { background: #0B3566; }
+.btn-outline { background: var(--superficie); color: var(--texto); border-color: var(--linea-viva); }
 .btn-outline:hover { background: var(--elevada); border-color: var(--texto-3); }
-.btn-danger { background: transparent; color: var(--actuar); border-color: rgba(255, 98, 98, .4); }
+.btn-danger { background: var(--superficie); color: var(--actuar); border-color: #E3A9A6; }
 .btn-danger:hover { background: var(--actuar-fondo); }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: default; }
 
 /* ── Portada: resumen de todas las redes ─────────────────────────────────── */
+/* Una ficha de catálogo por red que atender, como Impelsa enseña un producto:
+   filtros en pastilla, fichas blancas con la cadena como línea de
+   especificación, y el resto en lista compacta. */
+.portada-cabecera { align-items: flex-end; margin-bottom: 14px; }
+.portada-titular { min-width: 0; flex: 1 1 520px; }
 .portada-meta { align-items: center; }
 .portada-edad { display: inline-flex; align-items: center; gap: 7px; }
-/* El punto late mientras la lectura es reciente; quieta y en ámbar cuando no */
-.portada-vivo {
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--texto-2);
-}
+/* Fresca, la hora basta; sin lecturas nuevas aparece la marca de «revisar» */
+.portada-vivo { display: none; }
 .portada-edad.caducada { color: var(--revisar); }
-.portada-edad.caducada .portada-vivo { background: var(--revisar); }
+.portada-edad.caducada .portada-vivo { display: inline-block; }
 .portada-actualizando { color: var(--texto-2); }
+.portada-acciones { align-items: center; flex: none; }
+.portada-acciones .portada-busqueda { width: 300px; margin-bottom: 0; border-radius: 999px; padding-left: 16px; }
 
 .portada-conexion {
   margin-bottom: 18px;
   padding: 10px 14px;
   border-radius: var(--radio);
-  border: 1px solid rgba(242, 179, 61, .35);
+  border: 1px solid #EBD3A6;
   background: var(--revisar-fondo);
-  color: #F8D58C;
+  color: #6B4500;
   font-size: 13.5px;
 }
 
-/* La frase: lo único a tamaño de titular. Sustituye a las cuatro tarjetas de
+/* El titular: la respuesta de la página. Sustituye a las cuatro tarjetas de
    colores, que ponían rojo y naranja todos los días por equipos que apagarse
    es lo suyo. */
-.portada-frase {
-  font-size: 26px;
-  line-height: 1.25;
+.portada-cabecera .portada-frase {
+  font-size: 32px;
+  line-height: 1.2;
   font-weight: 600;
-  letter-spacing: -.015em;
   max-width: 1100px;
   text-wrap: balance;   /* si parte, que no deje una palabra sola */
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 .portada-frase .actuar { color: var(--actuar); }
 .portada-frase .revisar { color: var(--revisar); }
 .portada-frase span { white-space: nowrap; }   /* «2 para revisar» no se parte */
-.portada-sub { color: var(--texto-2); font-size: 14px; margin-bottom: 18px; }
+.portada-frase .frase-resto { display: block; white-space: normal; font-size: .78em; font-weight: 400; color: var(--texto-2); margin-top: 2px; }
 
-/* Las redes por estado, en proporción. Es un SVG con anchos en atributos:
-   la CSP no deja `style`, pero sí geometría. */
-.portada-flota { margin-bottom: 34px; max-width: 900px; }
-.flota-barra { display: block; width: 100%; height: 10px; border-radius: 3px; overflow: hidden; }
-.flota-online  { fill: var(--texto); }
-.flota-fijo    { fill: var(--actuar); }
-.flota-movil   { fill: var(--flota-movil); }
-.flota-sin     { fill: var(--flota-sin); }
-/* Vacías y sin leer van en contorno: sobre el negro, un relleno tan oscuro
-   no se distinguía del fondo. El trazo no se estira con la barra. */
-.flota-vacia, .flota-error {
-  fill: none; stroke-width: 1.5px; vector-effect: non-scaling-stroke;
+/* La flota vista desde la nube, en una línea de texto */
+.portada-flota {
+  display: flex; flex-wrap: wrap; gap: 4px 0;
+  margin: 0 0 22px; padding: 0;
+  font-size: 13px; color: var(--texto-2);
 }
-.flota-vacia   { stroke: var(--flota-sin); }
-.flota-error   { stroke: var(--sin-lectura); stroke-dasharray: 3 2; }
-.flota-leyenda {
-  display: flex; flex-wrap: wrap; gap: 6px 20px;
-  margin-top: 10px; font-size: 12.5px; color: var(--texto-2);
+.portada-flota li { list-style: none; }
+.portada-flota li + li::before { content: "·"; margin: 0 10px; color: var(--texto-3); }
+.portada-flota li:first-child::first-letter { text-transform: uppercase; }
+.portada-flota b { color: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Los filtros por estado: pastillas, la elegida en azul marino */
+.filtros-estado { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+.filtro-estado {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 36px; padding: 0 15px;
+  border: 1px solid var(--linea-viva); border-radius: 999px;
+  background: var(--superficie); color: var(--texto);
+  font: inherit; font-size: 13.5px; cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
 }
-.flota-leyenda li { list-style: none; display: inline-flex; align-items: center; gap: 7px; }
-.flota-leyenda b { color: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; }
-.flota-muestra { width: 10px; height: 10px; border-radius: 2px; flex: none; }
-.flota-muestra.flota-online { background: var(--texto); }
-.flota-muestra.flota-fijo   { background: var(--actuar); }
-.flota-muestra.flota-movil  { background: var(--flota-movil); }
-.flota-muestra.flota-sin    { background: var(--flota-sin); }
-.flota-muestra.flota-vacia  { border: 1.5px solid var(--flota-sin); }
-.flota-muestra.flota-error  { border: 1.5px dashed var(--sin-lectura); }
+.filtro-estado b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.filtro-estado:hover { border-color: var(--texto-3); background: var(--elevada); }
+.filtro-estado[aria-pressed="true"] { background: var(--texto); border-color: var(--texto); color: #fff; }
+/* Sobre el azul marino, las marcas se dibujan en blanco: el color del estado
+   ya lo dice la palabra, y el rojo sobre marino no se lee. */
+.filtro-estado[aria-pressed="true"] .marca { color: #fff; }
 
 .portada-titulo {
-  font-size: 13px;
+  font-family: var(--letra-titular);
+  font-size: 15px;
   font-weight: 600;
-  color: var(--texto-2);
-  margin: 0 0 10px;
+  color: var(--texto);
+  margin: 0 0 12px;
   display: flex;
   align-items: baseline;
   gap: 10px;
 }
-.portada-titulo .cuenta { color: var(--texto-3); font-weight: 400; }
+.portada-titulo .cuenta { color: var(--texto-3); font-weight: 400; font-variant-numeric: tabular-nums; }
+.portada-seccion { margin-bottom: 34px; }
+.portada-seccion[hidden], #portada [data-red][hidden] { display: none !important; }
 
-/* Lo que pide atención: la respuesta de la página, en filas y no en tarjetas */
-.portada-avisos {
+/* Las fichas */
+.fichas {
   list-style: none;
-  margin: 0 0 34px;
-  border-top: 1px solid var(--linea);
-  max-width: 1100px;
-}
-.portada-avisos li { border-bottom: 1px solid var(--linea); }
-.aviso-red {
   display: grid;
-  grid-template-columns: 92px minmax(160px, 240px) 1fr;
-  gap: 4px 18px;
-  align-items: baseline;
-  padding: 13px 4px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.ficha {
+  display: flex; flex-direction: column; height: 100%;
+  padding: 18px 20px 16px;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-ficha);
   color: var(--texto);
   text-decoration: none;
-  transition: background .15s;
+  transition: border-color .2s, box-shadow .2s, transform .2s cubic-bezier(.16, 1, .3, 1);
 }
-.aviso-red:hover { background: var(--superficie); }
-.aviso-red-nivel {
+.ficha:hover { border-color: var(--linea-viva); box-shadow: var(--sombra); transform: translateY(-2px); }
+.ficha:focus-visible { outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .ficha, .ficha:hover { transition: none; transform: none; } }
+.ficha-estado {
   display: inline-flex; align-items: center; gap: 8px;
-  font-size: 12px; font-weight: 700;
+  font-size: 12.5px; font-weight: 700;
 }
-.aviso-red-fallo .aviso-red-nivel { color: var(--actuar); }
-.aviso-red-aviso .aviso-red-nivel { color: var(--revisar); }
-.aviso-red-nombre  { font-weight: 650; font-size: 15px; }
-.aviso-red-texto   { font-size: 15px; }
-.aviso-red-detalle { grid-column: 3; font-size: 13px; color: var(--texto-2); }
+.ficha-actuar .ficha-estado { color: var(--actuar); }
+.ficha-revisar .ficha-estado { color: var(--revisar); }
+.ficha-nombre { margin-top: 10px; font-size: 18px; font-weight: 600; line-height: 1.25; }
+.ficha-sitio { min-height: 18px; font-size: 12.5px; color: var(--texto-3); }
+.ficha-cadena { display: block; margin: 14px 0 12px; }
+.ficha-cadena .cadena { width: 100%; height: auto; max-width: 260px; }
+.ficha-cadena .cadena * { vector-effect: non-scaling-stroke; }
+.ficha-cadena .cadena .nodo, .ficha-cadena .cadena .tramo { stroke-width: 1.6; }
+.ficha-eslabones {
+  display: flex; justify-content: space-between; max-width: 260px;
+  margin-top: 4px; font-size: 11px; color: var(--texto-3);
+}
+.ficha-texto { font-size: 14px; line-height: 1.4; }
+.ficha-detalle { margin-top: 3px; font-size: 12.5px; color: var(--texto-2); }
+.ficha-nota:empty { display: none; }
+.ficha-nota .portada-cambio { margin-left: 0; }
+.ficha .portada-anterior { margin-left: 0; }
+.ficha-pie {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px;
+  margin-top: auto; padding-top: 12px;
+  border-top: 1px solid var(--linea);
+  font-size: 12.5px; color: var(--texto-2);
+}
+.ficha-texto + .ficha-pie, .ficha-detalle + .ficha-pie, .ficha-nota + .ficha-pie { margin-top: 14px; }
+.ficha-pie b { color: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* La ficha y la fila dicen lo mismo de una cifra: el umbral también colorea aquí */
+.ficha-pie b.portada-mal { color: var(--actuar); }
+.ficha-pie b.portada-ojo { color: var(--revisar); }
+.fichas li.fila-cambio .ficha { border-color: var(--cambio); }
+
 .portada-tranquila {
   display: flex; align-items: center; gap: 10px;
-  padding: 14px 4px; margin-bottom: 34px;
-  border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea);
+  padding: 16px 18px;
+  background: var(--superficie);
+  border: 1px solid var(--linea); border-radius: var(--radio-ficha);
   color: var(--texto-2);
 }
-
-/* La tabla de redes, con la cadena de cada una */
-.portada-buscar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
-.portada-buscar .table-search { margin-bottom: 0; }
-.portada-leyenda {
-  display: flex; flex-direction: column; gap: 6px;
-  font-size: 12px; color: var(--texto-3);
+.portada-vacio {
+  padding: 18px; margin-bottom: 26px;
+  border: 1px dashed var(--linea-viva); border-radius: var(--radio-ficha);
+  color: var(--texto-2); text-align: center;
 }
-.portada-leyenda ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; }
+
+/* La lista del resto, en un panel blanco como el de las fichas */
+#seccion-lista .table-wrap {
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-ficha);
+}
+#seccion-lista thead th { background: var(--superficie); }
+#seccion-lista thead th:first-child { border-top-left-radius: var(--radio-ficha); }
+#seccion-lista thead th:last-child { border-top-right-radius: var(--radio-ficha); }
+#seccion-lista tbody:last-of-type tr:last-child td { border-bottom: 0; }
+
+/* La leyenda, plegada: es consulta, no lectura diaria */
+.portada-leyenda {
+  max-width: 1100px; margin-bottom: 14px;
+  font-size: 12.5px; color: var(--texto-2);
+}
+.portada-leyenda summary {
+  list-style: none; display: inline-flex; align-items: center; gap: 10px;
+  cursor: pointer; color: var(--texto-2); font-weight: 600; padding: 4px 0;
+}
+.portada-leyenda summary::-webkit-details-marker { display: none; }
+.portada-leyenda[open] .plegar-flecha { transform: rotate(45deg); }
+.portada-leyenda summary:hover { color: var(--texto); }
+.portada-leyenda ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; }
 .portada-leyenda li { list-style: none; display: inline-flex; align-items: center; gap: 7px; }
 .portada-leyenda svg.cadena { width: 30px; height: 10px; }
 .portada-leyenda .marca { width: 9px; height: 9px; }
 .portada-leyenda .marca-nada { height: 0; }
+.portada-leyenda p { margin-top: 10px; max-width: 75ch; line-height: 1.5; }
 
 #tbl-redes { font-size: 13.5px; }
 #tbl-redes .num, #tbl-redes th.num { text-align: right; }
@@ -527,7 +581,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .portada-ojo   { color: var(--revisar); font-weight: 650; }
 .portada-nulo  { color: var(--texto-3); }
 .portada-que   { color: var(--texto); }
-.portada-que small { display: block; font-size: 12px; color: var(--texto-3); margin-top: 1px; }
+.portada-que small { display: block; font-size: 12px; color: var(--texto-3); margin-top: 1px; overflow-wrap: anywhere; max-width: 46ch; }
 .portada-que.callada { color: var(--texto-2); }
 .siete-dias { white-space: nowrap; color: var(--texto-2); }
 .siete-dias b { font-weight: 650; }
@@ -545,14 +599,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .cadena .tramo-ojo    { stroke: var(--revisar); }
 .cadena .tramo-corta  { stroke-dasharray: 9 3.5; }
 .cadena .tramo-entra  { stroke-dasharray: 4 3; }
-/* Sin gateway: puntos redondos en gris de «sin lectura»; en --linea-viva no
-   se veían sobre el negro. Puntos frente a las rayas del móvil apagado. */
+/* Sin gateway: puntos redondos en gris de «sin lectura». Puntos frente a las
+   rayas del móvil apagado. */
 .cadena .tramo-ausente { stroke: var(--sin-lectura); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 0 4; }
 .cadena .corte     { stroke: var(--actuar); stroke-width: 1.6; }
 tr.fila-anterior .cadena { opacity: .55; }
 
 /* Las redes sin nada que vigilar, plegadas en una línea que se puede abrir */
-.fila-plegada td { padding: 0 !important; border-bottom: 1px solid var(--linea); background: var(--fondo); }
+.fila-plegada td { padding: 0 !important; border-bottom: 1px solid var(--linea); }
 .plegar {
   display: flex; width: 100%; align-items: center; gap: 10px;
   padding: 13px 12px;
@@ -560,13 +614,12 @@ tr.fila-anterior .cadena { opacity: .55; }
   font: inherit; font-size: 13px; color: var(--texto-2);
   text-align: left; cursor: pointer;
 }
-.plegar:hover { color: var(--texto); background: var(--superficie); }
+.plegar:hover { color: var(--texto); background: var(--elevada); }
 .plegar-flecha { display: inline-block; width: 8px; height: 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .15s; }
 .plegar[aria-expanded="true"] .plegar-flecha { transform: rotate(45deg); }
 .plegar u { text-decoration-color: var(--texto-3); }
-.sin-coincidencias td { color: var(--texto-2); padding: 18px 12px !important; }
 
-/* Cambios desde la lectura anterior. Etiqueta y palabra en cian; la fila
+/* Cambios desde la lectura anterior. Etiqueta y palabra en celeste; la fila
    cambiada lleva además un tinte leve, que no choca porque la tabla no va
    cebrada. Vacía, la caja no deja hueco. */
 .portada-cambios {
@@ -586,7 +639,7 @@ tr.fila-anterior .cadena { opacity: .55; }
   border: 1px solid var(--cambio); border-radius: 10px;
   color: var(--cambio); font-size: 11px; font-weight: 700; line-height: 17px;
 }
-#tbl-redes tr.fila-cambio td { background: rgba(108, 196, 240, .07); }
+#tbl-redes tr.fila-cambio td { background: var(--acento-fondo); }
 .portada-cambio { display: block; margin: 3px 0 0 20px; font-size: 12px; color: var(--cambio); }
 .portada-anterior { display: block; margin: 3px 0 0 20px; font-size: 12px; color: var(--revisar); }
 .portada-error-causa { display: block; margin-top: 2px; font-size: 12px; color: var(--texto-3); }
@@ -660,13 +713,11 @@ tr.fila-anterior .cadena { opacity: .55; }
 
 /* Titulares y cifras grandes con la letra de la marca; el texto corrido sigue
    en la del sistema, que lee mejor a 13 px en tablas densas. */
-/* Lexend Exa trae el espaciado abierto del logotipo; se cierra un poco y la
-   frase baja de 26 a 22 px para que siga cabiendo en una línea a 1440. */
-.page-header h1, .hero h1, .cargando h1, .portada-frase, .card-num {
+.page-header h1, .hero h1, .cargando h1, .portada-frase, .card-num, .ficha-nombre,
+.ficha-pie b, .filtro-estado b, .portada-flota b, .portada-titulo .cuenta, #tbl-redes td.num, .siete-dias b {
   font-family: var(--letra-titular);
-  letter-spacing: -.03em;
+  letter-spacing: -.015em;
 }
-.portada-frase { font-size: 22px; }
 
 input, select, textarea, button { font-family: inherit; color: inherit; }
 
@@ -830,13 +881,13 @@ td.empty { text-align: center; color: var(--texto-3); padding: 24px; }
 .sensor-modo.saved, .sensor-esc.saved, .sched-field.saved, .bit-field.saved,
 .plano-rename.saved {
   border-color: var(--texto);
-  box-shadow: 0 0 0 2px rgba(242, 242, 240, .18);
+  box-shadow: 0 0 0 3px rgba(41, 171, 226, .22);
 }
 .level-input.save-error, .btncount-input.save-error, .btn-usa.save-error,
 .btn-prog.save-error, .sensor-modo.save-error, .sensor-esc.save-error,
 .sched-field.save-error, .bit-field.save-error, .plano-rename.save-error {
   border-color: var(--actuar);
-  box-shadow: 0 0 0 2px rgba(255, 98, 98, .22);
+  box-shadow: 0 0 0 3px rgba(198, 45, 45, .16);
 }
 
 .level-input { width: 62px; text-align: right; font-variant-numeric: tabular-nums; }
@@ -873,7 +924,7 @@ td.empty { text-align: center; color: var(--texto-3); padding: 24px; }
 
 /* Las automáticas se distinguen de un vistazo: son rastro de la app, no
    testimonio de nadie, y conviene no confundirlos al leer la bitácora. */
-tr.bit-auto td { background: rgba(255, 255, 255, .02); color: var(--texto-2); }
+tr.bit-auto td { background: rgba(0, 33, 69, .025); color: var(--texto-2); }
 .bit-badge {
   display: inline-block;
   margin-left: 5px;
@@ -897,7 +948,7 @@ tr.bit-auto td { background: rgba(255, 255, 255, .02); color: var(--texto-2); }
 .sched-del {
   background: transparent;
   color: var(--actuar);
-  border: 1px solid rgba(255, 98, 98, .4);
+  border: 1px solid #E3A9A6;
   border-radius: 4px;
   padding: 4px 9px;
   font-size: 12px;
@@ -934,7 +985,7 @@ tr.bit-auto td { background: rgba(255, 255, 255, .02); color: var(--texto-2); }
 
 /* Fila resaltada al saltar desde un enlace */
 tbody tr { transition: background .6s; }
-tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
+tbody tr.row-highlight { background: var(--acento-fondo); }
 
 /* ── Planos (editor de marcadores) ────────────────────────────────────────── */
 /* El plano es un dibujo blanco: se presenta como una hoja sobre la mesa
@@ -990,11 +1041,11 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
   font-weight: 600;
   cursor: pointer;
 }
-.plano-marker-del { color: var(--actuar); border-color: rgba(255, 98, 98, .4); }
+.plano-marker-del { color: var(--actuar); border-color: #E3A9A6; }
 .plano-marker-del:hover:not(:disabled) { background: var(--actuar-fondo); }
 .plano-marker-del:disabled { opacity: .45; cursor: default; }
 .plano-del { margin-left: auto; color: var(--texto-2); font-weight: 400; }
-.plano-del:hover { background: var(--actuar-fondo); color: var(--actuar); border-color: rgba(255, 98, 98, .4); }
+.plano-del:hover { background: var(--actuar-fondo); color: var(--actuar); border-color: #E3A9A6; }
 
 .plano-zoom { display: flex; align-items: center; gap: 4px; }
 .plano-zoom button {
@@ -1026,7 +1077,7 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
   max-height: 75vh;
   border-radius: 4px;
   background: #fff;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, .45);
+  box-shadow: 0 8px 28px rgba(0, 33, 69, .16);
 }
 .plano-canvas {
   position: relative;
@@ -1207,8 +1258,8 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
 .cargando-label { color: var(--texto-2); min-height: 22px; margin-bottom: 18px; }
 .cargando-conteo { font-size: 13px; color: var(--texto-3); margin-top: 8px; min-height: 18px; font-variant-numeric: tabular-nums; }
 
-/* La barra de progreso sí lleva la marca: es la app de Casambi trabajando,
-   no un estado de nadie. */
+/* La barra de progreso lleva el celeste de Impelsa: es la herramienta
+   trabajando, no un estado de nadie. */
 .barra {
   height: 4px;
   border-radius: 999px;
@@ -1219,7 +1270,7 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
   height: 100%;
   width: 0;
   border-radius: 999px;
-  background: var(--marca);
+  background: var(--acento);
   transition: width .25s cubic-bezier(.16, 1, .3, 1);
 }
 /* Sin total conocido: un tramo que recorre la barra para indicar actividad. */
@@ -1261,13 +1312,13 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
 
 .conexion-online .conexion-luz { color: var(--texto); background: currentColor; animation: latido 2.4s ease-in-out infinite; }
 @keyframes latido {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 242, 240, .25); }
-  50%      { box-shadow: 0 0 0 5px rgba(242, 242, 240, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 33, 69, .22); }
+  50%      { box-shadow: 0 0 0 5px rgba(0, 33, 69, 0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .conexion-online .conexion-luz { animation: none; }
 }
-.conexion-gateway-offline { border-color: rgba(242, 179, 61, .35); }
+.conexion-gateway-offline { border-color: #EBD3A6; }
 .conexion-gateway-offline .conexion-luz { color: var(--revisar); background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
 .conexion-sin-gateway .conexion-luz { color: var(--sin-lectura); height: 0; border-width: 1.5px 0 0; border-radius: 0; margin-top: 10px; }
 
@@ -1287,10 +1338,10 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
   background: var(--neutro-fondo);
   color: var(--texto);
 }
-.diag-veredicto.diag-gateway-offline { background: var(--revisar-fondo); border-color: rgba(242, 179, 61, .35); color: #F8D58C; }
+.diag-veredicto.diag-gateway-offline { background: var(--revisar-fondo); border-color: #EBD3A6; color: #6B4500; }
 .diag-veredicto.diag-sin-gateway,
 .diag-veredicto.diag-sin-dispositivos { background: transparent; border-color: var(--linea); color: var(--texto-2); }
-.diag-veredicto.diag-con-fallos { background: var(--actuar-fondo); border-color: rgba(255, 98, 98, .35); color: #FFB3B3; }
+.diag-veredicto.diag-con-fallos { background: var(--actuar-fondo); border-color: #EDC3C0; color: #8E1F1F; }
 
 .diag-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .diag-chip {
@@ -1332,8 +1383,8 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
 .estado-sin-lectura::before { height: 0; border-radius: 0; border-width: 1.5px 0 0; }
 
 /* La fila entera se tiñe para localizar el problema sin leer columna a columna */
-#tbl-conectividad tr.fila-fallo td { background: rgba(255, 98, 98, .06); }
-#tbl-conectividad tr.fila-aviso td { background: rgba(242, 179, 61, .05); }
+#tbl-conectividad tr.fila-fallo td { background: #FDF5F4; }
+#tbl-conectividad tr.fila-aviso td { background: #FDF8EE; }
 
 /* Historial de conexión: una barra de 24 h por día. En blanco solo lo que el
    log cubre de verdad; los cortes en rojo (toda la red) o ámbar (parciales). */
@@ -1347,14 +1398,14 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
   height: 16px;
   border-radius: 3px;
   overflow: hidden;
-  background: #3A3A40;
+  background: #DCE5EE;
 }
 .hist-tramo { position: absolute; top: 0; bottom: 0; min-width: 3px; }
 .hist-red     { background: var(--actuar); }
 .hist-unidad,
 .hist-parcial { background: var(--revisar); }
 .hist-nodata  { background: var(--superficie); min-width: 0; }
-.hist-online  { background: #3A3A40; }
+.hist-online  { background: #DCE5EE; }
 .hist-eje {
   display: flex;
   justify-content: space-between;
@@ -1426,7 +1477,7 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
   background: var(--elevada);
   border: 1px solid var(--linea-viva);
   border-radius: var(--radio);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .5);
+  box-shadow: 0 8px 24px rgba(0, 33, 69, .14);
   font-size: 12px;
   pointer-events: none;
   font-variant-numeric: tabular-nums;
@@ -1443,13 +1494,13 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
 .serie-tabla td:first-child { white-space: nowrap; }
 
 /* ── Ocupación: mapa de calor semana × hora por sensor ──────────────────── */
-/* Del gris de la superficie al rojo: más ocupado, más encendido. */
+/* Del beige del catálogo al rojo: más ocupado, más encendido. */
 .ocup-leyenda { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--texto-2); }
 .ocup-escala {
   display: inline-block;
   width: 90px; height: 10px;
   border-radius: 2px;
-  background: linear-gradient(to right, #26262B, #FF6262);
+  background: linear-gradient(to right, #F2ECE2, #C62D2D);
 }
 .ocup-leyenda .ocup-celda { width: 12px; height: 12px; margin-left: 10px; }
 .ocup-mapas { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; margin: 10px 0; }
@@ -1460,8 +1511,8 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
 .ocup-eje  { font-size: 10px; color: var(--texto-3); line-height: 12px; }
 .ocup-hora { text-align: left; }
 .ocup-dia  { padding-right: 4px; }
-.ocup-celda { height: 14px; border-radius: 2px; background: #26262B; }
-.ocup-vacia { background: repeating-linear-gradient(45deg, #2A2A2F 0 3px, var(--superficie) 3px 6px); }
+.ocup-celda { height: 14px; border-radius: 2px; background: #F2ECE2; }
+.ocup-vacia { background: repeating-linear-gradient(45deg, var(--linea) 0 3px, var(--superficie) 3px 6px); }
 
 /* ── Pantallas estrechas ──────────────────────────────────────────────────── */
 /* Dos cortes: 900px para tableta —el iPad mini en vertical mide 744— y 600px
@@ -1509,10 +1560,9 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
   /* Aquí también la de la portada puede necesitar rodar en horizontal */
   .table-wrap.tabla-libre { overflow-x: auto; }
 
-  .portada-frase { font-size: 20px; }
-  .aviso-red { grid-template-columns: 84px 1fr; }
-  .aviso-red-nombre { grid-column: 2; }
-  .aviso-red-texto, .aviso-red-detalle { grid-column: 2; }
+  .portada-cabecera .portada-frase { font-size: 26px; }
+  .portada-acciones { width: 100%; }
+  .portada-acciones .portada-busqueda { flex: 1; width: auto; min-width: 0; font-size: 16px; }  /* 16 px: iOS no amplía */
 
   /* Nueve pestañas envueltas se comían media pantalla: una sola fila que rueda */
   .tabs {
@@ -1586,10 +1636,14 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
   .cards { grid-template-columns: repeat(2, 1fr); }
   .card-num { font-size: 24px; }
 
-  .portada-frase { font-size: 19px; }
-  .flota-leyenda { gap: 6px 14px; }
-  .aviso-red { grid-template-columns: 1fr; gap: 3px; padding: 12px 2px; }
-  .aviso-red-nombre, .aviso-red-texto, .aviso-red-detalle { grid-column: 1; }
+  .portada-cabecera .portada-frase { font-size: 23px; }
+  .portada-flota { gap: 4px 14px; }
+  .filtros-estado { gap: 6px; }
+  .filtro-estado { min-height: 44px; }
+  .fichas { grid-template-columns: 1fr; gap: 12px; }
+  .ficha { padding: 16px; }
+  /* En el teléfono la lista ya son fichas apiladas: sin el panel alrededor */
+  #seccion-lista .table-wrap { background: none; border: 0; }
 
   /* ── Tablas como tarjetas apiladas ───────────────────────────────────────
      Con nueve o diez columnas, rodar en horizontal obliga a ir y volver para
@@ -1657,10 +1711,8 @@ tbody tr.row-highlight { background: rgba(229, 130, 37, .22); }
   #tbl-redes > tbody > tr > td.celda-red { display: block; padding-top: 11px; }
   #tbl-redes > tbody > tr > td.celda-red::before { content: none; }
   .portada-red { display: inline-block; padding: 4px 0; }   /* alto táctil */
-  #tbl-redes > tbody > tr.fila-plegada,
-  #tbl-redes > tbody > tr.sin-coincidencias { border: 0; background: none; }
-  #tbl-redes > tbody > tr.fila-plegada > td::before,
-  #tbl-redes > tbody > tr.sin-coincidencias > td::before { content: none; }
+  #tbl-redes > tbody > tr.fila-plegada { border: 0; background: none; }
+  #tbl-redes > tbody > tr.fila-plegada > td::before { content: none; }
   #tbl-redes tr.fila-cambio td { background: none; }
   #tbl-redes tr.fila-cambio { border-color: var(--cambio); }
 

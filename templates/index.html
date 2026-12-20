@@ -21,14 +21,139 @@
 {% for a in avisos %}{% set _ = aviso_de.update({a.id: a}) %}{% endfor %}
 {% set graves = avisos|selectattr('grave')|list|length %}
 
-{% macro fila(r) %}
-{% set m = marcas[r.id] %}
-{% set a = aviso_de.get(r.id) %}
-<tr data-red="{{ r.id }}" data-nombre="{{ r.nombre }}" data-estado="{{ etiqueta(r) }}"
+
+
+{# Las cifras que dicen qué ficha o qué fila es cada red: las comparte la
+   comparación con la lectura anterior y los filtros por estado. #}
+{% macro datos(r, m) -%}
+data-red="{{ r.id }}" data-nombre="{{ r.nombre }}" data-estado="{{ etiqueta(r) }}" data-marca="{{ m }}"
     data-sinsenal="{{ r.no_responden if r.nivel == 'online' else '' }}"
     data-cortes="{{ r.cortes_red if r.historial == 'ok' else '' }}"
-    {% if r.anterior %}class="fila-anterior"{% endif %}>
-  <td data-label="Red" class="celda-red">
+{%- endmacro %}
+
+{# Los últimos días, en la ficha y en la fila: cortes de toda la red y caídas
+   sueltas, con su color solo si pasan del umbral del aviso. #}
+{% macro siete_dias(r) -%}
+  {%- if r.historial == 'ok' -%}
+    {%- set c = 'portada-mal' if r.cortes_red >= umbral.cortes_fallo else ('portada-ojo' if r.cortes_red >= umbral.cortes_aviso else '') -%}
+    <span title="{{ r.red_caida }} sin conexión"><b class="{{ c }}">{{ r.cortes_red }}</b> {{ 'corte' if r.cortes_red == 1 else 'cortes' }}</span> ·
+    <span><b class="{{ 'portada-ojo' if r.caidas_parciales >= umbral.caidas else '' }}">{{ r.caidas_parciales }}</b> {{ 'caída' if r.caidas_parciales == 1 else 'caídas' }}</span>
+  {%- elif r.historial == 'vacio' -%}
+    <span class="portada-nulo" title="El gateway no tiene activado «Usage of devices»">sin registro</span>
+  {%- else -%}
+    <span class="portada-nulo">—</span>
+  {%- endif -%}
+{%- endmacro %}
+
+<div id="portada" data-version="{{ version_resumen }}"
+     data-url-version="{{ url_for('resumen_version') }}"
+     data-monitor="{{ monitor_minutos or '' }}"
+     data-caduca="{{ caduca_min }}"
+     data-actualizando="{{ '1' if actualizando else '' }}"
+     data-leido="{{ resumen.leido_en.isoformat() }}"
+     data-hora="{{ resumen.leido_en.strftime('%H:%M') }}">
+
+{# El titular del catálogo es la respuesta: cuántas redes hay que atender.
+   El rojo solo para «actuar»; «revisar» va en ámbar. #}
+<div class="page-header portada-cabecera">
+  <div class="portada-titular">
+    {% if resumen.redes %}
+    <h1 class="portada-frase">
+      {%- set revisar = avisos|length - graves %}
+      {%- if graves %}<span class="actuar">{{ graves }} {{ 'red' if graves == 1 else 'redes' }} para actuar</span>{% endif %}
+      {%- if graves and revisar %}&nbsp;· {% endif %}
+      {%- if revisar %}<span class="revisar">{{ revisar }} para revisar</span>{% endif %}
+      {%- if not avisos %}Nada que atender{% endif %}
+      <span class="frase-resto">{{ miles(cifras.con_lectura) }} de {{ miles(cifras.equipos) }} equipos se ven desde la nube</span>
+    </h1>
+    {% else %}
+    <h1>Redes Casambi</h1>
+    {% endif %}
+    <div class="page-meta portada-meta">
+      <span class="portada-edad" id="portada-edad" title="{{ resumen.leido_en.strftime('%d/%m/%Y %H:%M') }}">
+        <span class="marca marca-revisar portada-vivo" aria-hidden="true"></span>
+        <span>Leído a las {{ resumen.leido_en.strftime('%H:%M') }} · <span id="portada-hace">{{ resumen.leido_en|hace }}</span></span>
+      </span>
+      {% if actualizando %}<span class="portada-actualizando">Leyendo de nuevo las redes…</span>
+      {% elif monitor_minutos %}<span>Se actualiza sola cada {{ monitor_minutos }} min</span>{% endif %}
+    </div>
+  </div>
+  <div class="page-actions portada-acciones">
+    {% if resumen.redes %}
+    <input type="search" class="table-search portada-busqueda" id="portada-busqueda" placeholder="Buscar red, sitio o gateway…"
+           aria-label="Buscar red, sitio o gateway" autocomplete="off">
+    {% endif %}
+    <form method="post" action="{{ url_for('resumen_refresh') }}" class="accion-inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary" {% if actualizando %}disabled{% endif %}>{{ 'Actualizando…' if actualizando else 'Actualizar' }}</button>
+    </form>
+  </div>
+</div>
+
+<div class="portada-conexion" id="portada-conexion" role="status" hidden></div>
+
+{% if resumen.redes %}
+{# Cómo está la flota vista desde la nube, en una línea: sustituye a la barra
+   de proporciones, que cargaba la página para decir lo mismo. #}
+{% set flota = [(cifras.visibles, 'Visibles desde la nube'),
+                (cifras.fijo_caido, 'gateway fijo sin responder'),
+                (cifras.con_error, 'no se pudieron leer'),
+                (cifras.movil_apagado, 'pasarela móvil apagada'),
+                (cifras.sin_gateway, 'sin gateway'),
+                (cifras.vacias, 'vacías')] %}
+<ul class="portada-flota" aria-label="Las {{ cifras.redes }} redes, por cómo se ven desde la nube">
+  {%- for n, texto in flota if n %}<li>{{ texto }} <b>{{ n }}</b></li>{% endfor %}
+</ul>
+
+{# Los filtros del catálogo: uno a la vez, sobre fichas y lista. #}
+{% set cuenta = {'actuar': 0, 'revisar': 0, 'bien': 0, 'error': 0, 'nada': 0} %}
+{% for r in resumen.redes %}{% set _ = cuenta.update({marcas[r.id]: cuenta[marcas[r.id]] + 1}) %}{% endfor %}
+<div class="filtros-estado" role="group" aria-label="Ver redes por estado">
+  <button type="button" class="filtro-estado" data-filtro="todas" aria-pressed="true">Todas <b>{{ cifras.redes }}</b></button>
+  {%- for clave in ['actuar', 'revisar', 'bien', 'error', 'nada'] if cuenta[clave] %}
+  <button type="button" class="filtro-estado" data-filtro="{{ clave }}" aria-pressed="false"><span class="marca marca-{{ clave }}" aria-hidden="true"></span>{{ nombres_marca[clave] }} <b>{{ cuenta[clave] }}</b></button>
+  {%- endfor %}
+</div>
+
+<div class="portada-cambios" id="portada-cambios" aria-live="polite"></div>
+
+{# Las redes que hay que atender, como fichas de catálogo: el estado, el
+   nombre, la cadena como línea de especificación y lo que pasa. #}
+{% set fila_de = {} %}
+{% for r in resumen.redes %}{% set _ = fila_de.update({r.id: r}) %}{% endfor %}
+<section class="portada-seccion" id="seccion-fichas" aria-labelledby="titulo-fichas">
+<h2 class="portada-titulo" id="titulo-fichas">Necesitan atención {% if avisos %}<span class="cuenta">{{ avisos|length }}</span>{% endif %}</h2>
+{% if avisos %}
+<ul class="fichas">
+  {% for a in avisos %}
+  {% set r = fila_de.get(a.id) %}
+  {% set m = 'actuar' if a.grave else 'revisar' %}
+  {% if r %}
+  <li {{ datos(r, m) }}>
+    <a href="{{ url_for('network_view', network_id=a.id) }}" class="ficha ficha-{{ m }}">
+      <span class="ficha-estado"><span class="marca marca-{{ m }}" aria-hidden="true"></span>{{ nombres_marca[m] }}</span>
+      <span class="ficha-nombre">{{ a.nombre }}</span>
+      <span class="ficha-sitio">{{ r.sitio or '' }}</span>
+      <span class="ficha-cadena">{{ cadena(r) }}<span class="ficha-eslabones" aria-hidden="true"><span>Nube</span><span>Gateway</span><span>Malla</span></span></span>
+      <span class="ficha-texto">{{ a.texto[:1]|upper }}{{ a.texto[1:] }}</span>
+      {% if a.detalle %}<span class="ficha-detalle">{{ a.detalle }}</span>{% endif %}
+      {%- if r.anterior %}<span class="portada-anterior">Lectura de las {{ r.leida.strftime('%H:%M') }}: la última no respondió</span>{% endif %}
+      <span class="ficha-nota" data-nota></span>
+      <span class="ficha-pie"><span><b>{{ miles(r.total) }}</b> equipos</span><span>{{ siete_dias(r) }}</span></span>
+    </a>
+  </li>
+  {% endif %}
+  {% endfor %}
+</ul>
+{% else %}
+<div class="portada-tranquila"><span class="marca marca-bien" aria-hidden="true"></span>Nada que atender en las redes que se ven desde la nube.</div>
+{% endif %}
+</section>
+
+{% macro fila(r) %}
+{% set m = marcas[r.id] %}
+<tr {{ datos(r, m) }} {% if r.anterior %}class="fila-anterior"{% endif %}>
+  <td data-label="Red" class="celda-red" data-nota>
     <div class="fila-nombre">
       <span class="marca marca-{{ m }}" role="img" aria-label="{{ nombres_marca[m] }}"></span>
       <a href="{{ url_for('network_view', network_id=r.id) }}" class="portada-red">{{ r.nombre }}</a>
@@ -39,9 +164,7 @@
   <td data-label="Cadena">{{ cadena(r) }}</td>
   <td data-label="Qué pasa">
     {%- if r.nivel == 'error' %}
-      <span class="portada-que">No se pudo leer<small>{{ (r.error or 'Sin respuesta de Casambi')|truncate(90) }}</small></span>
-    {%- elif a %}
-      <span class="portada-que">{{ a.texto[:1]|upper }}{{ a.texto[1:] }}{% if a.detalle %}<small>{{ a.detalle }}</small>{% endif %}</span>
+      <span class="portada-que" title="{{ r.error or '' }}">No se pudo leer<small>{{ r.causa or 'Casambi no respondió · se reintenta en la próxima lectura' }}</small></span>
     {%- elif r.nivel == 'online' %}
       <span class="portada-que callada">Sin novedades</span>
     {%- elif r.nivel == 'gateway-offline' %}
@@ -52,134 +175,16 @@
       <span class="portada-que callada">Red sin equipos</span>
     {%- endif -%}
   </td>
-  <td data-label="Equipos" class="num">{{ miles(r.total) }}</td>
-  <td data-label="7 días" class="siete-dias">
-    {%- if r.historial == 'ok' -%}
-      {%- set c = 'portada-mal' if r.cortes_red >= umbral.cortes_fallo else ('portada-ojo' if r.cortes_red >= umbral.cortes_aviso else '') -%}
-      <span title="{{ r.red_caida }} sin conexión"><b class="{{ c }}">{{ r.cortes_red }}</b> {{ 'corte' if r.cortes_red == 1 else 'cortes' }}</span> ·
-      <span><b class="{{ 'portada-ojo' if r.caidas_parciales >= umbral.caidas else '' }}">{{ r.caidas_parciales }}</b> {{ 'caída' if r.caidas_parciales == 1 else 'caídas' }}</span>
-    {%- elif r.historial == 'vacio' -%}
-      <span class="portada-nulo" title="El gateway no tiene activado «Usage of devices»">sin registro</span>
-    {%- else -%}
-      <span class="portada-nulo">—</span>
-    {%- endif -%}
-  </td>
+  <td data-label="Equipos" class="num">{% if r.nivel == 'error' %}<span class="portada-nulo" title="Sin lectura">—</span>{% else %}{{ miles(r.total) }}{% endif %}</td>
+  <td data-label="{{ dias_resumen }} días" class="siete-dias">{{ siete_dias(r) }}</td>
 </tr>
 {% endmacro %}
 
-<div id="portada" data-version="{{ version_resumen }}"
-     data-url-version="{{ url_for('resumen_version') }}"
-     data-monitor="{{ monitor_minutos or '' }}"
-     data-caduca="{{ caduca_min }}"
-     data-actualizando="{{ '1' if actualizando else '' }}"
-     data-leido="{{ resumen.leido_en.isoformat() }}"
-     data-hora="{{ resumen.leido_en.strftime('%H:%M') }}">
-<div class="page-header portada-cabecera">
-  <div>
-    <h1>Redes Casambi</h1>
-    <div class="page-meta portada-meta">
-      <span class="portada-edad" id="portada-edad" title="{{ resumen.leido_en.strftime('%d/%m/%Y %H:%M') }}">
-        <span class="portada-vivo" aria-hidden="true"></span>
-        <span>Leído a las {{ resumen.leido_en.strftime('%H:%M') }} · <span id="portada-hace">{{ resumen.leido_en|hace }}</span></span>
-      </span>
-      {% if actualizando %}<span class="portada-actualizando">Leyendo de nuevo las redes…</span>
-      {% elif monitor_minutos %}<span>Se actualiza sola cada {{ monitor_minutos }} min</span>{% endif %}
-    </div>
-  </div>
-  <div class="page-actions">
-    <form method="post" action="{{ url_for('resumen_refresh') }}" class="accion-inline">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <button type="submit" class="btn btn-outline" {% if actualizando %}disabled{% endif %}>{{ 'Actualizando…' if actualizando else 'Actualizar' }}</button>
-    </form>
-  </div>
-</div>
-
-<div class="portada-conexion" id="portada-conexion" role="status" hidden></div>
-
-{% if resumen.redes %}
-<p class="portada-frase">
-  {%- set revisar = avisos|length - graves %}
-  {%- if graves %}<span class="actuar">{{ graves }} {{ 'red' if graves == 1 else 'redes' }} para actuar</span>{% endif %}
-  {%- if graves and revisar %} · {% endif %}
-  {%- if revisar %}<span class="revisar">{{ revisar }} para revisar</span>{% endif %}
-  {%- if not avisos %}Nada que atender{% endif %}
-  · {{ miles(cifras.con_lectura) }} de {{ miles(cifras.equipos) }} equipos se ven desde la nube
-</p>
-<p class="portada-sub">
-  {{ cifras.sin_senal }} {{ 'equipo' if cifras.sin_senal == 1 else 'equipos' }} sin señal en redes que sí responden.
-  Las redes sin gateway en la nube no cuentan como avería: desde aquí no se ve su malla.
-</p>
-
-{# Las redes por estado, en proporción. Geometría en atributos: la CSP no deja
-   `style`, pero un SVG con anchos sí. #}
-{% set flota = [('flota-online', cifras.visibles, 'Visibles desde la nube'),
-                ('flota-fijo', cifras.fijo_caido, 'Gateway fijo sin responder'),
-                ('flota-error', cifras.con_error, 'No se pudieron leer'),
-                ('flota-movil', cifras.movil_apagado, 'Pasarela móvil apagada'),
-                ('flota-sin', cifras.sin_gateway, 'Sin gateway'),
-                ('flota-vacia', cifras.vacias, 'Vacías')] %}
-<div class="portada-flota">
-  <svg class="flota-barra" viewBox="0 0 {{ cifras.redes }} 1" preserveAspectRatio="none" aria-hidden="true">
-    {%- set x = namespace(v=0) %}
-    {#- Hueco de ~4 px entre tramos: dos grises vecinos no se separan solos. #}
-    {%- set huecos = cifras.redes * 0.005 %}
-    {%- for clase, n, _ in flota if n %}
-    <rect class="{{ clase }}" x="{{ x.v }}" y="0" width="{{ n - huecos if not loop.last else n }}" height="1"/>
-    {%- set x.v = x.v + n %}
-    {%- endfor %}
-  </svg>
-  <ul class="flota-leyenda">
-    {%- for clase, n, texto in flota if n %}
-    <li><span class="flota-muestra {{ clase }}"></span>{{ texto }} <b>{{ n }}</b></li>
-    {%- endfor %}
-  </ul>
-</div>
-
-<div class="portada-cambios" id="portada-cambios" aria-live="polite"></div>
-
-<h2 class="portada-titulo">Necesita atención {% if avisos %}<span class="cuenta">{{ avisos|length }}</span>{% endif %}</h2>
-{% if avisos %}
-<ul class="portada-avisos">
-  {% for a in avisos %}
-  <li>
-    <a href="{{ url_for('network_view', network_id=a.id) }}" class="aviso-red {{ 'aviso-red-fallo' if a.grave else 'aviso-red-aviso' }}">
-      <span class="aviso-red-nivel"><span class="marca marca-{{ 'actuar' if a.grave else 'revisar' }}" aria-hidden="true"></span>{{ 'Actuar' if a.grave else 'Revisar' }}</span>
-      <span class="aviso-red-nombre">{{ a.nombre }}</span>
-      <span class="aviso-red-texto">{{ a.texto[:1]|upper }}{{ a.texto[1:] }}</span>
-      {% if a.detalle %}<span class="aviso-red-detalle">{{ a.detalle }}</span>{% endif %}
-    </a>
-  </li>
-  {% endfor %}
-</ul>
-{% else %}
-<div class="portada-tranquila"><span class="marca marca-bien" aria-hidden="true"></span>Nada que atender en las redes que se ven desde la nube.</div>
-{% endif %}
-
-<h2 class="portada-titulo">Redes <span class="cuenta">{{ cifras.redes }}</span></h2>
-<div class="portada-buscar">
-  <input type="search" class="table-search" placeholder="Buscar red, sitio o gateway…"
-         aria-label="Buscar red, sitio o gateway" data-target="tbl-redes">
-  <div class="portada-leyenda">
-    {#- Dibujada con las mismas clases que la cadena: si cambia el trazo de una,
-        cambia el de la otra. #}
-    <ul class="leyenda-cadena">
-      <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><line class="tramo" x1="0" y1="5" x2="30" y2="5"/></svg>enlace bien</li>
-      <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><line class="tramo tramo-corta tramo-ojo" x1="0" y1="5" x2="13" y2="5"/><line class="tramo tramo-corta tramo-mal" x1="17" y1="5" x2="30" y2="5"/></svg>cortes de red: {{ umbral.cortes_aviso }}–{{ umbral.cortes_fallo - 1 }} · {{ umbral.cortes_fallo }} o más</li>
-      <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><line class="tramo tramo-entra tramo-ojo" x1="0" y1="5" x2="30" y2="5"/></svg>equipos que entran y salen</li>
-      <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><line class="tramo tramo-mal" x1="0" y1="5" x2="11" y2="5"/><line class="tramo tramo-mal" x1="19" y1="5" x2="30" y2="5"/><line class="corte" x1="12" y1="9" x2="14" y2="1"/><line class="corte" x1="16" y1="9" x2="18" y2="1"/></svg>gateway fijo caído</li>
-      <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><line class="tramo tramo-gris" x1="0" y1="5" x2="30" y2="5"/></svg>pasarela móvil apagada</li>
-      <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><line class="tramo tramo-ausente" x1="0" y1="5" x2="30" y2="5"/></svg>sin gateway</li>
-      <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><circle class="nodo" cx="5" cy="5" r="4"/><path class="relleno" d="M5 5 L5 2.4 A2.6 2.6 0 1 1 2.4 5 Z"/><circle class="nodo nodo-ojo" cx="17" cy="5" r="4"/><circle class="nodo nodo-mal" cx="27" cy="5" r="4"/></svg>malla: relleno = equipos con señal; aro ámbar o rojo, equipos sin ella</li>
-    </ul>
-    <ul class="leyenda-marcas">
-      <li><span class="marca marca-actuar" aria-hidden="true"></span>Actuar</li>
-      <li><span class="marca marca-revisar" aria-hidden="true"></span>Revisar</li>
-      <li><span class="marca marca-bien" aria-hidden="true"></span>En línea</li>
-      <li><span class="marca marca-nada" aria-hidden="true"></span>Nada que vigilar desde la nube</li>
-      <li><span class="marca marca-error" aria-hidden="true"></span>No se pudo leer</li>
-    </ul>
-  </div>
-</div>
+{# El resto, en lista compacta: las que responden sin novedad y las que no
+   se pudieron leer, y plegadas las que no tienen nada que vigilar. #}
+{%- set quietas = [] %}{% for r in resumen.redes if marcas[r.id] == 'nada' %}{% set _ = quietas.append(r) %}{% endfor %}
+<section class="portada-seccion" id="seccion-lista" aria-labelledby="titulo-lista">
+<h2 class="portada-titulo" id="titulo-lista">{{ 'Las demás redes' if avisos else 'Redes' }} <span class="cuenta">{{ cifras.redes - avisos|length }}</span></h2>
 <div class="table-wrap tabla-libre">
   <table id="tbl-redes">
     <thead><tr>
@@ -190,12 +195,10 @@
       <th><abbr title="Del registro de conexión de los últimos {{ dias_resumen }} días: cortes de toda la red (gateway o energía) y caídas de equipos sueltos. Exige un gateway con «Usage of devices».">Últimos {{ dias_resumen }} días</abbr></th>
     </tr></thead>
     <tbody>
-      {%- for grupo in ['actuar', 'revisar', 'bien', 'error'] %}
+      {%- for grupo in ['bien', 'error'] %}
       {%- for r in resumen.redes if marcas[r.id] == grupo %}{{ fila(r) }}{% endfor %}
       {%- endfor %}
-      <tr class="sin-coincidencias" hidden><td colspan="5"></td></tr>
     </tbody>
-    {%- set quietas = [] %}{% for r in resumen.redes if marcas[r.id] == 'nada' %}{% set _ = quietas.append(r) %}{% endfor %}
     {%- if quietas %}
     <tbody>
       <tr class="fila-plegada"><td colspan="5">
@@ -216,8 +219,31 @@
     {%- endif %}
   </table>
 </div>
-<p class="hint">«Sin señal» solo se cuenta donde el gateway responde: si no, la nube no sabe qué equipos funcionan. Los cortes salen del registro de conexión, que exige un gateway con «Usage of devices»; las redes sin él dicen «sin registro».</p>
-{% if cifras.con_error %}<p class="hint">{{ cifras.con_error }} {{ 'red no se pudo' if cifras.con_error == 1 else 'redes no se pudieron' }} leer; están al final de la tabla con la causa.</p>{% endif %}
+</section>
+<p class="portada-vacio" id="portada-vacio" role="status" hidden></p>
+
+<details class="portada-leyenda">
+  <summary><span class="plegar-flecha" aria-hidden="true"></span>Cómo se lee la cadena y las marcas</summary>
+  {#- Dibujada con las mismas clases que la cadena: si cambia el trazo de una,
+      cambia el de la otra. #}
+  <ul class="leyenda-cadena">
+    <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><line class="tramo" x1="0" y1="5" x2="30" y2="5"/></svg>enlace bien</li>
+    <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><line class="tramo tramo-corta tramo-ojo" x1="0" y1="5" x2="13" y2="5"/><line class="tramo tramo-corta tramo-mal" x1="17" y1="5" x2="30" y2="5"/></svg>cortes de red: {{ umbral.cortes_aviso }}–{{ umbral.cortes_fallo - 1 }} · {{ umbral.cortes_fallo }} o más</li>
+    <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><line class="tramo tramo-entra tramo-ojo" x1="0" y1="5" x2="30" y2="5"/></svg>equipos que entran y salen</li>
+    <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><line class="tramo tramo-mal" x1="0" y1="5" x2="11" y2="5"/><line class="tramo tramo-mal" x1="19" y1="5" x2="30" y2="5"/><line class="corte" x1="12" y1="9" x2="14" y2="1"/><line class="corte" x1="16" y1="9" x2="18" y2="1"/></svg>gateway fijo caído</li>
+    <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><line class="tramo tramo-gris" x1="0" y1="5" x2="30" y2="5"/></svg>pasarela móvil apagada</li>
+    <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><line class="tramo tramo-ausente" x1="0" y1="5" x2="30" y2="5"/></svg>sin gateway</li>
+    <li><svg class="cadena" viewBox="0 0 30 10" aria-hidden="true"><circle class="nodo" cx="5" cy="5" r="4"/><path class="relleno" d="M5 5 L5 2.4 A2.6 2.6 0 1 1 2.4 5 Z"/><circle class="nodo nodo-ojo" cx="17" cy="5" r="4"/><circle class="nodo nodo-mal" cx="27" cy="5" r="4"/></svg>malla: relleno = equipos con señal; aro ámbar o rojo, equipos sin ella</li>
+  </ul>
+  <ul class="leyenda-marcas">
+    <li><span class="marca marca-actuar" aria-hidden="true"></span>Actuar</li>
+    <li><span class="marca marca-revisar" aria-hidden="true"></span>Revisar</li>
+    <li><span class="marca marca-bien" aria-hidden="true"></span>En línea</li>
+    <li><span class="marca marca-nada" aria-hidden="true"></span>Nada que vigilar desde la nube</li>
+    <li><span class="marca marca-error" aria-hidden="true"></span>No se pudo leer</li>
+  </ul>
+  <p>«Sin señal» solo se cuenta donde el gateway responde: si no, la nube no sabe qué equipos funcionan. Las redes sin gateway en la nube no cuentan como avería: desde aquí no se ve su malla. Los cortes salen del registro de conexión, que exige un gateway con «Usage of devices»; las redes sin él dicen «sin registro».</p>
+</details>
 {% else %}
 <p class="hint">No hay redes en las cuentas configuradas.</p>
 {% endif %}
@@ -228,15 +254,18 @@
 <script nonce="{{ csp_nonce() }}">
   (function () {
     const raiz = document.getElementById('portada');
-    const buscador = document.querySelector('.table-search');
-    const tabla = buscador && document.getElementById(buscador.dataset.target);
+    const buscador = document.getElementById('portada-busqueda');
     const quietas = document.getElementById('redes-quietas');
     const plegar = document.querySelector('.plegar');
-    const vacio = document.querySelector('#tbl-redes .sin-coincidencias');
+    const pastillas = [...document.querySelectorAll('.filtro-estado')];
+    const vacio = document.getElementById('portada-vacio');
     const CLAVE = 'casambi-portada', CLAVE_BUSQUEDA = 'casambi-portada-busqueda';
     const leer = k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } };
     const guardar = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
     const dos = n => String(n).padStart(2, '0');
+    // Fichas y filas: todo lo que es una red lleva data-red
+    const redes = [...document.querySelectorAll('#portada [data-red]')];
+    let filtro = 'todas';
 
     // ── Las redes sin nada que vigilar, plegadas ─────────────────────────
     function abrirQuietas(abrir) {
@@ -246,31 +275,53 @@
     }
     if (plegar) plegar.addEventListener('click', () => abrirQuietas(quietas.hidden));
 
-    // ── Búsqueda ─────────────────────────────────────────────────────────
+    // ── Filtro por estado y búsqueda, juntos ─────────────────────────────
     // Busca también entre las plegadas: una red sin gateway sigue siendo una
-    // red que alguien puede querer abrir.
-    function filtrar() {
-      const q = buscador.value.trim().toLowerCase();
+    // red que alguien puede querer abrir. Sin texto ni filtro, todo vuelve a
+    // como estaba, plegadas incluidas.
+    const sinAcentos = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    function aplicar() {
+      const texto = buscador ? buscador.value.trim() : '';
+      const q = sinAcentos(texto);
       let vistas = 0;
-      tabla.querySelectorAll('tbody tr[data-red]').forEach(row => {
-        const ve = !q || (row.dataset.nombre + ' ' + row.textContent).toLowerCase().includes(q);
-        row.style.display = ve ? '' : 'none';
+      redes.forEach(el => {
+        const ve = (filtro === 'todas' || el.dataset.marca === filtro) &&
+                   (!q || sinAcentos(el.dataset.nombre + ' ' + el.textContent).includes(q));
+        el.hidden = !ve;
         if (ve) vistas++;
       });
       if (quietas) {
-        const fila = plegar.closest('tbody');
-        fila.style.display = q ? 'none' : '';
-        if (q) quietas.hidden = false;
-        else abrirQuietas(plegar.getAttribute('aria-expanded') === 'true');
+        const libre = filtro === 'todas' && !q;
+        plegar.closest('tbody').hidden = !libre;
+        if (libre) abrirQuietas(plegar.getAttribute('aria-expanded') === 'true');
+        else quietas.hidden = false;
       }
-      vacio.hidden = !q || vistas > 0;
-      if (!vacio.hidden) vacio.cells[0].textContent = 'Ninguna red coincide con «' + buscador.value.trim() + '».';
+      // Una sección sin nada visible no deja su título colgando
+      document.querySelectorAll('.portada-seccion').forEach(sec => {
+        const suyas = sec.querySelectorAll('[data-red]');
+        const tranquila = sec.querySelector('.portada-tranquila');
+        sec.hidden = (filtro !== 'todas' || q) && ![...suyas].some(el => !el.hidden) &&
+                     !(tranquila && filtro === 'todas' && !q);
+      });
+      vacio.hidden = vistas > 0;
+      if (!vistas) vacio.textContent = texto
+        ? 'Ninguna red coincide con «' + texto + '».'
+        : 'Ninguna red en este estado.';
     }
+    pastillas.forEach(b => b.addEventListener('click', () => {
+      filtro = b.dataset.filtro;
+      pastillas.forEach(o => o.setAttribute('aria-pressed', o === b ? 'true' : 'false'));
+      aplicar();
+    }));
     if (buscador) {
-      buscador.addEventListener('input', filtrar);
-      // Al recargarse sola, la búsqueda que estaba puesta sigue puesta.
+      buscador.addEventListener('input', aplicar);
+      // Al recargarse sola, la búsqueda y el filtro que estaban puestos siguen
       const previa = leer(CLAVE_BUSQUEDA);
-      if (previa) { buscador.value = previa; filtrar(); }
+      if (previa) {
+        buscador.value = previa.texto || '';
+        const b = pastillas.find(o => o.dataset.filtro === previa.filtro);
+        if (b) b.click(); else aplicar();
+      }
       sessionStorage.removeItem(CLAVE_BUSQUEDA);
       // «/» lleva al buscador, como en casi cualquier herramienta
       document.addEventListener('keydown', e => {
@@ -303,6 +354,7 @@
       const caducada = min > limite;
       edad.classList.toggle('caducada', caducada);
       if (caducada) edad.title = 'Sin lecturas nuevas desde las ' + raiz.dataset.hora + '. Lo que ves puede estar desactualizado.';
+      if (caducada && !hace.textContent.includes('sin lecturas nuevas')) hace.textContent += ' · sin lecturas nuevas';
     }
     pintarEdad();
     setInterval(pintarEdad, 30000);
@@ -311,7 +363,7 @@
     // La foto de cada lectura se guarda en la pestaña (sessionStorage). Al
     // llegar una lectura nueva se compara con la anterior; una recarga a mano
     // con la misma lectura vuelve a enseñar los mismos cambios.
-    const filas = [...document.querySelectorAll('#tbl-redes tbody tr[data-red]')];
+    const filas = redes;
     const foto = {};
     filas.forEach(f => { foto[f.dataset.red] = {
       nombre: f.dataset.nombre, estado: f.dataset.estado,
@@ -346,7 +398,7 @@
         const nota = document.createElement('span');
         nota.className = 'portada-cambio';
         nota.textContent = 'Cambió: ' + partes.join(' · ');
-        f.cells[0].appendChild(nota);
+        (f.querySelector('[data-nota]') || f).appendChild(nota);
         // Una red plegada que cambia deja de estar tranquila: se enseña
         if (quietas && quietas.contains(f)) abrirQuietas(true);
         cambios.push([ahora.nombre, partes.join(' · ')]);
@@ -394,7 +446,8 @@
         fallos = 0; primerFallo = null; banda.hidden = true;
         const {version: nueva} = await r.json();
         if (nueva && nueva !== version) {
-          if (buscador && buscador.value) guardar(CLAVE_BUSQUEDA, buscador.value);
+          if ((buscador && buscador.value) || filtro !== 'todas')
+            guardar(CLAVE_BUSQUEDA, {texto: buscador ? buscador.value : '', filtro});
           location.reload();
         }
       } catch (e) { sinConexion(); }

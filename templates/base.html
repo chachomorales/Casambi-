@@ -10,14 +10,13 @@
 
   {# «Añadir a pantalla de inicio»: se abre sin la barra de Safari. El icono de
      iOS lo pone `apple-touch-icon`, no el manifiesto. `status-bar-style` en
-     `black` deja la barra de estado como una franja negra aparte, del color
-     de la cabecera oscura. #}
+     `default` deja la barra de estado clara, como el resto de la página. #}
   <link rel="manifest" href="{{ url_for('manifest') }}">
   <link rel="apple-touch-icon" href="{{ estatico('iconos/apple-touch-icon.png') }}">
-  <meta name="theme-color" content="#0C0C0D">
+  <meta name="theme-color" content="#FAF7F2">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Casambi">
 
   <link rel="stylesheet" href="{{ estatico('style.css') }}">
@@ -41,12 +40,12 @@
       <span class="nav-menu-texto">Redes</span>
       {% if networks %}<span class="badge">{{ networks|length }}</span>{% endif %}
     </label>
-    <a href="{{ url_for('index') }}" class="topbar-inicio" title="Resumen de redes"><img src="{{ url_for('logos', filename='casambi_logo.svg') }}" alt="Casambi — resumen de redes" class="topbar-logo" width="112" height="17"></a>
+    <a href="{{ url_for('index') }}" class="topbar-inicio" title="Resumen de redes"><img src="{{ url_for('logos', filename='impelsa_azul.png') }}" alt="Impelsa — resumen de redes Casambi" class="topbar-logo" width="104" height="13"></a>
   </header>
 
   <aside class="sidebar">
     <div class="sidebar-brand">
-      <a href="{{ url_for('index') }}" title="Resumen de redes"><img src="{{ url_for('logos', filename='casambi_logo.svg') }}" alt="Casambi — resumen de redes" class="brand-logo" width="132" height="20"></a>
+      <a href="{{ url_for('index') }}" title="Resumen de redes"><img src="{{ url_for('logos', filename='impelsa_azul.png') }}" alt="Impelsa — resumen de redes Casambi" class="brand-logo" width="126" height="16"></a>
     </div>
 
     <div class="sidebar-section">
@@ -95,7 +94,6 @@
 
     <div class="sidebar-footer">
       <a href="{{ url_for('ajustes') }}" class="sidebar-settings">Cuentas y ajustes</a>
-      <img src="{{ url_for('logos', filename='impelsa_blanco.png') }}" alt="Impelsa" class="brand-logo-sm" width="74" height="13">
     </div>
   </aside>
 

@@ -514,7 +514,7 @@ def _resumir_red(meta: dict) -> dict:
         state = client.get_network_state(red)
     except Exception as e:
         return {**fila, **resumen_red({}, {}, None), "nivel": "error",
-                "error": str(e)}
+                "error": str(e), "causa": _causa_lectura(e)}
     # Como en la red: sin historial la fila sigue valiendo.
     try:
         registro = client.get_datapoints(red, keys="online", dias=DIAS_RESUMEN)
@@ -654,6 +654,22 @@ def _cifras_portada(redes: list[dict]) -> dict:
         "cortes_red":     sum(r["cortes_red"] for r in redes),
         "con_error":      sum(1 for r in redes if r["nivel"] == "error"),
     }
+
+
+def _causa_lectura(e: Exception) -> str:
+    """
+    Por qué no se pudo leer una red, en palabras de quien mira la portada.
+    El texto de la excepción («GET /v1/networks/…/state → 429:») enseñaba una
+    ruta de la API y no decía qué hacer; queda en el `title` de la celda.
+    """
+    texto = str(e).lower()
+    if "429" in texto:
+        return "La nube pidió esperar (demasiadas consultas) · se reintenta en la próxima lectura"
+    if any(p in texto for p in ("timeout", "timed out", "connection", "conexión")):
+        return "Casambi no respondió · se reintenta en la próxima lectura"
+    if "ninguna cuenta" in texto:
+        return str(e)
+    return "Error de la nube de Casambi · se reintenta en la próxima lectura"
 
 
 def _marcas_red(redes: list[dict], avisos: list[dict] | None = None) -> dict:
@@ -2754,10 +2770,10 @@ def manifest():
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#0C0C0D",   # --fondo, para la pantalla de arranque
+        "background_color": "#FAF7F2",   # --fondo, para la pantalla de arranque
         # El casi negro de la barra superior: tiñe la barra del navegador y
         # así no se ve costura entre el navegador y la cabecera de la app.
-        "theme_color": "#0C0C0D",
+        "theme_color": "#FAF7F2",
         "icons": [
             {"src": url_for("static", filename="iconos/icono-192.png"),
              "sizes": "192x192", "type": "image/png", "purpose": "any"},

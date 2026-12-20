@@ -1615,10 +1615,10 @@
     const cuerpo = panel.querySelector('.serie-tabla tbody');
     const unidad = panel.dataset.unidad;
     const NS = 'http://www.w3.org/2000/svg';
-    // Tonos que se leen sobre el fondo oscuro: el azul marino de antes
-    // desaparecía en él.
-    const COLORES = ['#FF6262', '#F2B33D', '#5B9BE0', '#6BBF7A', '#A47BD6',
-                     '#4FB8C9', '#E8E8E4', '#D9915A', '#E07FB5', '#8FBF9F'];
+    // Tonos que se leen sobre blanco, con el azul marino de Impelsa primero.
+    // El rojo y el ámbar no van: son estados, y una serie no acusa a nadie.
+    const COLORES = ['#002145', '#29ABE2', '#C9662A', '#3F8F4E', '#7A4FD0',
+                     '#1F8A9A', '#B8478A', '#8C7A2E', '#5468C4', '#6E6759'];
     const M = {iz: 44, de: 12, ar: 12, ab: 28};
     let AN = 800, AL = 300;
     let datos = null, rango = '7d', cargado = false;
@@ -1851,9 +1851,9 @@
     const dos = n => String(n).padStart(2, '0');
     let dias = 30, cargado = false;
 
-    // Del gris de la superficie al rojo: sobre fondo oscuro, más encendido
-    // se lee de inmediato como «más ocupado».
-    const DESDE = [38, 38, 43], HASTA = [255, 98, 98];
+    // Del beige del catálogo al rojo: más encendido se lee de inmediato como
+    // «más ocupado». Igual que la escala de la leyenda en style.css.
+    const DESDE = [242, 236, 226], HASTA = [198, 45, 45];
     const tono = p => 'rgb(' + DESDE.map((c, i) => Math.round(c + (HASTA[i] - c) * p / 100)).join(',') + ')';
 
     function div(clase, texto) {

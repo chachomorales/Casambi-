@@ -377,3 +377,11 @@ def test_una_red_sin_leer_no_es_roja():
     css = (pathlib.Path(__file__).parent.parent / "static" / "style.css").read_text()
     regla = next(l for l in css.splitlines() if l.startswith(".marca-error"))
     assert "--actuar" not in regla
+
+
+def test_la_causa_de_una_lectura_fallida_no_ensena_la_api():
+    """«GET /v1/networks/…/state → 429:» no le dice nada a quien mira."""
+    causa = app_module._causa_lectura(Exception("GET /v1/networks/abc/state → 429:"))
+    assert "/v1/" not in causa
+    assert causa.startswith("La nube pidió esperar")
+    assert "Casambi no respondió" in app_module._causa_lectura(Exception("Read timed out"))
